@@ -1,0 +1,10 @@
+{
+  "name": "Trading Discipline & Pre-Market Log",
+  "short_name": "DisciplineLog",
+  "description": "Mobile-first pre-market rule checklist and 30-second trade log for NY 9:30 AM ET futures traders.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08080A",
+  "theme_color": "#D4AF37",
+  "orientation": "portrait-primary"
+}
