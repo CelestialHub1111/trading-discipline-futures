@@ -1,0 +1,2962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#08080A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Trading Discipline &amp; Pre-Market Log — Futures Edition</title>
+<style>
+  :root {
+    --bg: #08080A;
+    --surface: #111115;
+    --surface-2: #18181E;
+    --surface-3: #202028;
+    --border: rgba(212, 175, 55, 0.24);
+    --border-soft: rgba(255, 255, 255, 0.08);
+    --gold: #D4AF37;
+    --gold-bright: #F0D060;
+    --gold-dim: rgba(212, 175, 55, 0.14);
+    --text: #F5F2EA;
+    --text-muted: #A4A096;
+    --text-dim: #737069;
+    --win: #22C55E;
+    --win-bg: rgba(34, 197, 94, 0.13);
+    --loss: #EF4444;
+    --loss-bg: rgba(239, 68, 68, 0.13);
+    --warn: #F59E0B;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --radius: 16px;
+    --radius-sm: 12px;
+    --tap: 48px;
+    --nav-h: 72px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 20px);
+    background-image:
+      radial-gradient(ellipse 80% 35% at 50% -10%, rgba(212, 175, 55, 0.14), transparent 70%);
+  }
+
+  .app-shell {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 0 14px;
+  }
+
+  /* Sticky Header */
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(8, 8, 10, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-soft);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+  }
+
+  .header-inner {
+    max-width: 580px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-seal {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #2a2209, #141106);
+    border: 1px solid rgba(212, 175, 55, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-bright);
+    flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(212, 175, 55, 0.18);
+  }
+
+  .brand-title {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 10.5px;
+    color: var(--gold);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .tier-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    min-height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--gold-dim);
+    color: var(--gold-bright);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .tier-pill.pro {
+    background: linear-gradient(135deg, #D4AF37, #B0881E);
+    color: #0B0904;
+    border-color: transparent;
+  }
+
+  /* Account Mode Switcher */
+  .account-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 12px 0 10px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+  }
+
+  .acct-tab {
+    min-height: 40px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 6px;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .acct-tab.active {
+    background: var(--gold-dim);
+    color: var(--gold-bright);
+    border-color: var(--border);
+  }
+
+  /* Live Market Countdown Banner */
+  .market-banner {
+    margin: 0 0 12px;
+    padding: 13px 14px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #151412 0%, #101014 60%, #1a160a 100%);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .banner-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  .status-dot.open {
+    background: var(--win);
+    box-shadow: 0 0 10px var(--win);
+  }
+
+  .status-dot.alert {
+    background: var(--warn);
+    box-shadow: 0 0 10px var(--warn);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(1.25); }
+  }
+
+  .market-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    display: flex;
+    align-items: center;
+  }
+
+  .market-clock {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .banner-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .countdown-value {
+    font-family: var(--mono);
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  .countdown-note {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .session-pill-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .session-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border-soft);
+  }
+
+  .mkt-sess-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 0 0 10px;
+  }
+  .mkt-sess-btn {
+    min-height: 46px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    font-family: var(--font);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 5px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .mkt-sess-btn .ms-time { font-size: 10px; font-weight: 500; opacity: 0.8; font-family: var(--mono); }
+  .mkt-sess-btn.active { background: var(--gold-dim); color: var(--gold-bright); border-color: var(--border); }
+  .mkt-sess-btn.is-live .ms-name::before { content: "● "; color: var(--win); }
+  .sess-breakdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .sess-mini-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: 11px;
+    padding: 9px 8px;
+    text-align: center;
+  }
+  .sess-mini-title { font-size: 11px; font-weight: 800; color: var(--gold-bright); letter-spacing: 0.04em; }
+  .sess-mini-r { font-family: var(--mono); font-size: 16px; font-weight: 700; margin: 2px 0; }
+  .sess-mini-sub { font-size: 10.5px; color: var(--text-muted); }
+
+  .session-tag.live {
+    background: var(--gold-dim);
+    color: var(--gold-bright);
+    border-color: var(--border);
+  }
+
+  .banner-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-soft);
+    flex-wrap: wrap;
+  }
+
+  .alert-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    min-height: 36px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .alert-toggle.active {
+    border-color: var(--border);
+    background: var(--gold-dim);
+    color: var(--gold-bright);
+  }
+
+  .open-alert-strip {
+    display: none;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    border: 1px solid rgba(245, 158, 11, 0.38);
+    color: #FCD34D;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .open-alert-strip.visible { display: block; }
+
+  .demo-banner {
+    display: none;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: rgba(212, 175, 55, 0.09);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    font-size: 12px;
+    color: var(--text);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .demo-banner.visible { display: flex; }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.16s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+
+  .card.gold-edge { border-color: var(--border); }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 11px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 2px 0 0;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 8px;
+  }
+
+  /* Guardrail Metrics Grid */
+  .guard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .guard-cell {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 10px 11px;
+  }
+
+  .guard-cell.warn { border-color: rgba(245, 158, 11, 0.45); background: var(--warn-bg); }
+  .guard-cell.danger { border-color: rgba(239, 68, 68, 0.45); background: var(--loss-bg); }
+  .guard-cell.ok { border-color: rgba(34, 197, 94, 0.35); }
+
+  .guard-k {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .guard-v {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: var(--text);
+  }
+
+  .guard-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Form Controls */
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="url"],
+  textarea,
+  select {
+    width: 100%;
+    min-height: var(--tap);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, textarea:focus, select:focus { border-color: var(--gold); }
+  textarea { min-height: 70px; resize: vertical; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: var(--tap);
+    padding: 0 15px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn-block { width: 100%; }
+  .btn-sm { min-height: 36px; padding: 0 11px; font-size: 12px; border-radius: 10px; }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #E8C547 0%, #C89B26 100%);
+    color: #090804;
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.22);
+  }
+
+  .btn-dark { background: var(--surface-2); color: var(--text); border-color: rgba(255,255,255,0.14); }
+  .btn-outline-gold { background: transparent; color: var(--gold-bright); border-color: var(--border); }
+  .btn-danger { background: var(--loss-bg); color: #FCA5A5; border-color: rgba(239,68,68,0.35); }
+
+  /* Progress Bars */
+  .progress-track {
+    height: 8px;
+    width: 100%;
+    border-radius: 999px;
+    background: var(--surface-3);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #B88B1F, #F0D060);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .progress-fill.green { background: linear-gradient(90deg, #16A34A, #4ADE80); }
+  .progress-fill.red { background: linear-gradient(90deg, #DC2626, #F87171); }
+
+  /* Checklist */
+  .rule-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    min-height: 52px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 8px;
+  }
+
+  .rule-item.checked {
+    background: rgba(34, 197, 94, 0.08);
+    border-color: rgba(34, 197, 94, 0.34);
+  }
+
+  .rule-check-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 2px solid rgba(212, 175, 55, 0.52);
+    background: transparent;
+    color: #090804;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    font-weight: 900;
+    font-size: 15px;
+  }
+
+  .rule-item.checked .rule-check-btn {
+    background: var(--win);
+    border-color: var(--win);
+    color: #06130A;
+  }
+
+  .rule-text { flex: 1; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+  .rule-item.checked .rule-text { color: #C7F9D6; }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 17px;
+  }
+
+  .icon-btn:hover { color: #FCA5A5; background: var(--loss-bg); }
+
+  .add-rule-row { display: flex; gap: 8px; margin-top: 10px; }
+
+  /* Readiness */
+  .rating-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+
+  .rating-btn {
+    min-height: 54px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .rating-btn span { font-size: 10px; font-weight: 600; color: var(--text-muted); }
+  .rating-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-bright); }
+  .rating-btn.active span { color: var(--gold-bright); }
+
+  /* Clearance Box */
+  .clearance-box {
+    padding: 14px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .clearance-box.cleared {
+    background: rgba(34, 197, 94, 0.11);
+    border-color: rgba(34, 197, 94, 0.45);
+  }
+
+  .clearance-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3.5px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .badge-gold { background: var(--gold-dim); color: var(--gold-bright); border: 1px solid var(--border); }
+  .badge-win { background: var(--win-bg); color: #86EFAC; border: 1px solid rgba(34,197,94,0.35); }
+  .badge-loss { background: var(--loss-bg); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.35); }
+  .badge-warn { background: var(--warn-bg); color: #FCD34D; border: 1px solid rgba(245,158,11,0.35); }
+  .badge-neutral { background: var(--surface-3); color: var(--text-muted); }
+
+  /* Chips & Segmented Buttons */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .chip {
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chip.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-bright); }
+
+  .seg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg-row.three { grid-template-columns: repeat(3, 1fr); }
+
+  .seg-btn {
+    min-height: var(--tap);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .seg-btn.active-win { background: var(--win-bg); border-color: var(--win); color: #86EFAC; }
+  .seg-btn.active-loss { background: var(--loss-bg); border-color: var(--loss); color: #FCA5A5; }
+  .seg-btn.active-gold { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-bright); }
+
+  .contract-warn {
+    display: none;
+    margin-top: 6px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--loss-bg);
+    border: 1px solid rgba(239,68,68,0.4);
+    color: #FCA5A5;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .contract-warn.visible { display: block; }
+
+  .calc-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin: 6px 0 10px;
+  }
+
+  /* Log Cards */
+  .log-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 13px;
+    margin-bottom: 10px;
+  }
+
+  .log-card.win { border-left: 3px solid var(--win); }
+  .log-card.loss { border-left: 3px solid var(--loss); }
+  .log-card.be { border-left: 3px solid var(--gold); }
+
+  .log-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .log-instrument { font-size: 15.5px; font-weight: 800; letter-spacing: 0.02em; }
+  .log-pnl { font-family: var(--mono); font-size: 15.5px; font-weight: 700; text-align: right; }
+  .log-pnl.pos { color: #86EFAC; }
+  .log-pnl.neg { color: #FCA5A5; }
+  .log-pnl.flat { color: var(--gold-bright); }
+
+  .log-meta { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+  .log-note { font-size: 13px; color: var(--text-muted); margin: 6px 0 8px; }
+
+  .log-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid var(--border-soft);
+    padding-top: 8px;
+  }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+
+  .kpi-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .kpi-val { font-family: var(--mono); font-size: 21px; font-weight: 700; margin-top: 3px; color: var(--text); }
+  .kpi-val.gold { color: var(--gold-bright); }
+  .kpi-val.pos { color: #86EFAC; }
+  .kpi-val.neg { color: #FCA5A5; }
+
+  .compare-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 11px;
+  }
+
+  .compare-box.followed { border-color: rgba(34, 197, 94, 0.35); }
+  .compare-box.broken { border-color: rgba(239, 68, 68, 0.35); }
+
+  .insight-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 8px;
+  }
+
+  .insight-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gold-dim);
+    color: var(--gold-bright);
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .coaching-box {
+    padding: 13px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.14), rgba(24, 24, 30, 0.9));
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .code-preview {
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.45;
+    background: #0A0A0D;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px;
+    color: #D4D1C8;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 190px;
+  }
+
+  /* Pro Subscription Cards */
+  .plan-card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+
+  .plan-card.featured {
+    border-color: var(--gold);
+    background: linear-gradient(160deg, #1b170b 0%, #111115 65%);
+  }
+
+  .price-row { display: flex; align-items: baseline; gap: 6px; margin: 5px 0 10px; }
+  .price-big { font-family: var(--mono); font-size: 28px; font-weight: 800; color: var(--gold-bright); }
+
+  .feature-list { list-style: none; padding: 0; margin: 0 0 12px; }
+  .feature-list li {
+    padding: 5.5px 0;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .feature-list li:last-child { border-bottom: none; }
+  .check-mark { color: var(--gold-bright); font-weight: 800; }
+
+  .flow-step {
+    display: flex;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px;
+  }
+  .flow-step:last-child { border-bottom: none; }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--gold-dim);
+    color: var(--gold-bright);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background: rgba(10, 10, 13, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nav-inner {
+    max-width: 580px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+
+  .nav-btn {
+    min-height: 54px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+
+  .nav-btn svg {
+    width: 21px;
+    height: 21px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .nav-btn.active { color: var(--gold-bright); background: var(--gold-dim); }
+
+  /* Toast & Modal */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
+    transform: translateX(-50%) translateY(20px);
+    background: #1C1A12;
+    color: var(--gold-bright);
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 80;
+    max-width: 92vw;
+    text-align: center;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 90;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 500px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #141419;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.65);
+  }
+
+  .empty-state { text-align: center; padding: 26px 14px; color: var(--text-muted); font-size: 13.5px; }
+  .hidden-file { display: none; }
+  .svg-chart { width: 100%; height: auto; display: block; }
+  .small-muted { font-size: 12px; color: var(--text-muted); }
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mb-8 { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-seal" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/>
+          <path d="M8.5 13.5l2.5-2.5 2 2 3.5-4"/>
+        </svg>
+      </div>
+      <div style="min-width:0">
+        <div class="brand-title">Trading Discipline</div>
+        <div class="brand-sub">Futures · Prop &amp; Personal</div>
+      </div>
+    </div>
+    <button type="button" class="tier-pill" id="headerTierBtn">FREE</button>
+  </div>
+</header>
+
+<main class="app-shell">
+  <!-- Account Mode Selector (Both Prop-Firm & Personal Futures) -->
+  <div class="account-switcher" role="tablist" aria-label="Futures Account Mode">
+    <button type="button" class="acct-tab active" data-acct="prop_eval">Prop Eval</button>
+    <button type="button" class="acct-tab" data-acct="prop_funded">Prop Funded</button>
+    <button type="button" class="acct-tab" data-acct="personal">Personal</button>
+  </div>
+
+  <!-- 3-Session Futures Selector (US / London / Asia) -->
+  <div class="mkt-sess-grid" role="tablist" aria-label="Futures Market Session">
+    <button type="button" class="mkt-sess-btn active" data-msess="US">
+      <span class="ms-name">US · NY</span>
+      <span class="ms-time" id="msTimeUS">09:30 ET</span>
+    </button>
+    <button type="button" class="mkt-sess-btn" data-msess="London">
+      <span class="ms-name">London</span>
+      <span class="ms-time" id="msTimeLondon">03:00 ET</span>
+    </button>
+    <button type="button" class="mkt-sess-btn" data-msess="Asia">
+      <span class="ms-name">Asia</span>
+      <span class="ms-time" id="msTimeAsia">19:00 ET</span>
+    </button>
+  </div>
+
+  <!-- Live 9:30 AM ET Futures Open Countdown & Session Context -->
+  <section class="market-banner" aria-label="New York Futures Open Countdown">
+    <div class="banner-top">
+      <div class="market-label">
+        <span class="status-dot" id="marketDot"></span>
+        <span id="marketPhaseLabel">PRE-MARKET · NY 9:30 ET</span>
+      </div>
+      <div class="market-clock" id="etClock">--:--:-- ET</div>
+    </div>
+    <div class="banner-main">
+      <div class="countdown-value" id="countdownValue">--:--:--</div>
+      <div class="countdown-note" id="countdownNote">Loading ET session clock</div>
+    </div>
+    <div class="session-pill-row" id="sessionPillRow">
+      <span class="session-tag" data-sess="pre">Pre-Mkt</span>
+      <span class="session-tag" data-sess="open">9:30 Drive</span>
+      <span class="session-tag" data-sess="am">NY AM</span>
+      <span class="session-tag" data-sess="lunch">Lunch</span>
+      <span class="session-tag" data-sess="pm">NY PM</span>
+    </div>
+    <div class="open-alert-strip" id="openAlertStrip"></div>
+    <div class="banner-actions">
+      <button type="button" class="alert-toggle active" id="toggleRuleAlertBtn" aria-pressed="true">
+        <span>●</span> Rule Alert: ON
+      </button>
+      <button type="button" class="alert-toggle" id="toggleSoundBtn" aria-pressed="false">
+        Sound Cue: OFF
+      </button>
+    </div>
+  </section>
+
+  <!-- Sample Data Banner -->
+  <div class="demo-banner" id="demoBanner">
+    <span><strong>Sample futures week loaded</strong> (Prop Eval, Prop Funded &amp; Personal).</span>
+    <button type="button" class="btn btn-sm btn-outline-gold" id="clearDemoQuickBtn">Start Clean</button>
+  </div>
+
+  <!-- TAB 1: GUARDRAILS & PRE-MARKET CHECKLIST -->
+  <section class="view active" id="view-check" aria-label="Guardrails and Pre-Market Checklist">
+    <!-- Active Account Guardrails Card -->
+    <div class="card gold-edge">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="activeAccountTitle">50K Prop Evaluation</h2>
+          <p class="card-sub" id="activeAccountSub">Editable firm-style guardrails &amp; payout compliance</p>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-win" id="complianceBadge">COMPLIANT</span>
+          <button type="button" class="btn btn-sm btn-outline-gold" id="editGuardrailsBtn">Edit</button>
+        </div>
+      </div>
+
+      <div class="guard-grid">
+        <div class="guard-cell" id="dllCell">
+          <div class="guard-k">Daily Loss Limit</div>
+          <div class="guard-v" id="guardDllVal">$1,000</div>
+          <div class="guard-sub" id="guardDllSub">Today: $0 used</div>
+        </div>
+        <div class="guard-cell" id="ddCell">
+          <div class="guard-k">Drawdown Buffer</div>
+          <div class="guard-v" id="guardDdVal">$2,000</div>
+          <div class="guard-sub" id="guardDdSub">Trailing / max left</div>
+        </div>
+        <div class="guard-cell ok">
+          <div class="guard-k">Max Contracts</div>
+          <div class="guard-v" id="guardMaxCtVal">5</div>
+          <div class="guard-sub" id="guardMaxCtSub">Hard cap per trade</div>
+        </div>
+        <div class="guard-cell" id="payoutCell">
+          <div class="guard-k" id="guardFourthLabel">Profit Target</div>
+          <div class="guard-v" id="guardFourthVal">$3,000</div>
+          <div class="guard-sub" id="guardFourthSub">0% complete</div>
+        </div>
+      </div>
+
+      <div id="consistencyWrap">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;">
+          <span class="small-muted" id="targetBarLabel">Target Progress</span>
+          <strong id="targetBarPct" style="color:var(--gold-bright);font-family:var(--mono);">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill green" id="targetProgressBar"></div>
+        </div>
+        <div class="small-muted" id="payoutStatusLine">Consistency check: Best day 0% of total profit.</div>
+      </div>
+    </div>
+
+    <!-- Pre-Market Rule Checklist -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="checklistSessionTitle">US (9:30 AM ET) Pre-Market Check</h2>
+          <p class="card-sub">Lock in rules before placing your first futures order.</p>
+        </div>
+        <input type="date" id="checkDateInput" style="width:auto;min-height:38px;padding:5px 9px;font-size:12.5px;" aria-label="Checklist Date">
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:12px;">
+        <span class="small-muted">Checklist Completion</span>
+        <strong id="checkProgressLabel" style="color:var(--gold-bright);font-family:var(--mono);">0 / 7</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="checkProgressBar"></div>
+      </div>
+
+      <div id="rulesList"></div>
+
+      <div class="add-rule-row">
+        <input type="text" id="newRuleInput" placeholder="Add rule (e.g., Flat before 4:00 ET close)" maxlength="90">
+        <button type="button" class="btn btn-outline-gold" id="addRuleBtn" style="flex-shrink:0;">+ Add</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:10px;gap:8px;">
+        <button type="button" class="btn btn-sm btn-dark" id="resetDefaultRulesBtn">Reset Defaults</button>
+        <button type="button" class="btn btn-sm btn-dark" id="uncheckAllBtn">Clear Checks</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Emotional Readiness (1–5)</div>
+      <div class="rating-row" id="readinessRow"></div>
+    </div>
+
+    <div class="clearance-box" id="clearanceBox">
+      <div class="clearance-status">
+        <div>
+          <div class="section-label" style="margin-bottom:2px;">Session Clearance</div>
+          <strong id="clearanceTitle" style="font-size:16px;">Not Cleared Yet</strong>
+        </div>
+        <span class="badge badge-warn" id="clearanceBadge">PENDING</span>
+      </div>
+      <div class="small-muted" id="clearanceMeta">Complete rules and rate readiness (3+) before locking in.</div>
+      <button type="button" class="btn btn-gold btn-block" id="toggleClearanceBtn">Lock In: Cleared to Trade</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: FAST 30-SECOND FUTURES LOG -->
+  <section class="view" id="view-log" aria-label="Post-Session Futures Log">
+    <div class="card gold-edge">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="logFormTitle">30-Second Futures Log</h2>
+          <p class="card-sub">Points, ticks, contracts, P&amp;L &amp; guardrail check.</p>
+        </div>
+        <span class="badge badge-gold" id="editingBadge" style="display:none;">EDITING</span>
+      </div>
+
+      <form id="tradeLogForm" novalidate>
+        <input type="hidden" id="editingId">
+
+        <div class="grid-2 mb-8">
+          <div>
+            <label class="field-label" for="logDate">Session Date</label>
+            <input type="date" id="logDate" required>
+          </div>
+          <div>
+            <label class="field-label" for="logAccountSelect">Account Mode</label>
+            <select id="logAccountSelect">
+              <option value="prop_eval">Prop Eval</option>
+              <option value="prop_funded">Prop Funded</option>
+              <option value="personal">Personal Futures</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label">Futures Contract Preset</label>
+        <div class="chip-row mb-8" id="tickerChips"></div>
+
+        <div class="grid-2 mb-8">
+          <div>
+            <label class="field-label" for="customTickerInput">Symbol / Custom</label>
+            <input type="text" id="customTickerInput" value="MNQ" maxlength="16" required>
+          </div>
+          <div>
+            <label class="field-label" for="contractsInput">Contracts</label>
+            <input type="number" min="1" step="1" id="contractsInput" value="2" required>
+          </div>
+        </div>
+        <div class="contract-warn" id="contractWarnBanner"></div>
+
+        <div class="grid-2 mt-8 mb-8">
+          <div>
+            <label class="field-label">Direction</label>
+            <div class="seg-row" id="directionRow">
+              <button type="button" class="seg-btn active-win" data-dir="Long">Long</button>
+              <button type="button" class="seg-btn" data-dir="Short">Short</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Outcome</label>
+            <div class="seg-row three" id="outcomeRow">
+              <button type="button" class="seg-btn active-win" data-outcome="Win">W</button>
+              <button type="button" class="seg-btn" data-outcome="Loss">L</button>
+              <button type="button" class="seg-btn" data-outcome="BE">BE</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 mb-8">
+          <div>
+            <label class="field-label" for="pointsInput">Points Captured (+/-)</label>
+            <input type="number" step="0.01" id="pointsInput" placeholder="e.g. 25.5">
+          </div>
+          <div>
+            <label class="field-label" for="ticksInput">Ticks</label>
+            <input type="number" step="1" id="ticksInput" placeholder="Auto from points">
+          </div>
+        </div>
+
+        <div class="calc-strip">
+          <span id="specHint">MNQ: $0.50/tick · $2.00/pt (4 ticks/pt)</span>
+          <button type="button" class="btn btn-sm btn-outline-gold" id="calcPnlBtn" style="min-height:30px;padding:0 10px;">Calc $</button>
+        </div>
+
+        <div class="grid-2 mb-8">
+          <div>
+            <label class="field-label" for="pnlInput">Net P&amp;L ($)</label>
+            <input type="number" step="0.01" id="pnlInput" placeholder="e.g. 204.00">
+          </div>
+          <div>
+            <label class="field-label" for="rInput">R-Multiple (R)</label>
+            <input type="number" step="0.1" id="rInput" placeholder="e.g. 2.0 or -1.0">
+          </div>
+        </div>
+
+        <label class="field-label mt-12">Market Session (US / London / Asia)</label>
+        <div class="seg-row three mb-8" id="logMarketSessionRow">
+          <button type="button" class="seg-btn active-gold" data-lms="US">US · NY</button>
+          <button type="button" class="seg-btn" data-lms="London">London</button>
+          <button type="button" class="seg-btn" data-lms="Asia">Asia</button>
+        </div>
+
+        <label class="field-label mt-12">Session Window (ET)</label>
+        <div class="chip-row mb-8" id="sessionChips"></div>
+
+        <label class="field-label mt-12">Setup Tag</label>
+        <div class="chip-row mb-8" id="setupChips"></div>
+
+        <label class="field-label mt-12">Emotion Tag</label>
+        <div class="chip-row mb-8" id="emotionChips"></div>
+
+        <label class="field-label mt-12">All Pre-Market &amp; Firm Rules Followed?</label>
+        <div class="seg-row mb-8" id="rulesFollowedRow">
+          <button type="button" class="seg-btn active-win" data-followed="yes">YES — Compliant</button>
+          <button type="button" class="seg-btn" data-followed="no">NO — Rule Broken</button>
+        </div>
+
+        <label class="field-label mt-12" for="noteInput">Execution Note (Optional)</label>
+        <textarea id="noteInput" maxlength="280" placeholder="ONL sweep, stop placement, slippage, or rule lesson..."></textarea>
+
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button type="button" class="btn btn-dark" id="cancelEditBtn" style="display:none;flex:1;">Cancel</button>
+          <button type="submit" class="btn btn-gold btn-block" id="saveLogBtn" style="flex:2;">Save Futures Log</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- TAB 3: HISTORY & EXPORT -->
+  <section class="view" id="view-history" aria-label="Trade Log History">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Session History</h2>
+          <p class="card-sub"><span id="historyCountLabel">0</span> entries · offline-first localStorage</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-gold" id="quickNewLogBtn">+ Log</button>
+      </div>
+
+      <div class="chip-row mb-8" id="historyFilterChips">
+        <button type="button" class="chip active" data-filter="all">All</button>
+        <button type="button" class="chip" data-filter="active_acct">This Account</button>
+        <button type="button" class="chip" data-filter="US">US</button>
+        <button type="button" class="chip" data-filter="London">London</button>
+        <button type="button" class="chip" data-filter="Asia">Asia</button>
+        <button type="button" class="chip" data-filter="followed">Compliant</button>
+        <button type="button" class="chip" data-filter="broken">Broken</button>
+        <button type="button" class="chip" data-filter="win">Wins</button>
+        <button type="button" class="chip" data-filter="loss">Losses</button>
+      </div>
+
+      <div id="historyList"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Offline Backup &amp; Export</div>
+      <div class="grid-2 mb-8">
+        <button type="button" class="btn btn-outline-gold" id="exportJsonBtn">Export JSON</button>
+        <button type="button" class="btn btn-outline-gold" id="exportCsvBtn">Export CSV</button>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-dark btn-sm" id="importJsonBtn">Import JSON</button>
+        <button type="button" class="btn btn-danger btn-sm" id="clearAllDataBtn">Clear All Logs</button>
+      </div>
+      <input type="file" id="importFileInput" accept=".json,application/json" class="hidden-file">
+    </div>
+
+    <div class="card">
+      <div class="section-label">Cloud Sync Hook (Render Free API)</div>
+      <p class="small-muted mb-8">Works 100% offline. Add your Render API URL once deployed to sync accounts, checks &amp; trade logs with Neon Postgres.</p>
+      <input type="url" id="apiBaseUrlInput" placeholder="https://your-app.onrender.com">
+      <div class="grid-2 mt-8">
+        <button type="button" class="btn btn-sm btn-dark" id="saveApiUrlBtn">Save Endpoint</button>
+        <button type="button" class="btn btn-sm btn-outline-gold" id="testSyncPayloadBtn">Preview Sync JSON</button>
+      </div>
+      <pre class="code-preview mt-8" id="syncPayloadPreview" style="display:none;"></pre>
+    </div>
+  </section>
+
+  <!-- TAB 4: PATTERN SUMMARY & INSIGHTS -->
+  <section class="view" id="view-insights" aria-label="Pattern Summary and Insights">
+    <div class="card" style="padding:10px 12px;">
+      <div class="chip-row" id="insightAcctFilterRow">
+        <button type="button" class="chip active" data-ia="all">All Accounts</button>
+        <button type="button" class="chip" data-ia="prop_eval">Prop Eval</button>
+        <button type="button" class="chip" data-ia="prop_funded">Prop Funded</button>
+        <button type="button" class="chip" data-ia="personal">Personal</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Trades</div>
+        <div class="kpi-val" id="kpiTotalTrades">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Win Rate</div>
+        <div class="kpi-val gold" id="kpiWinRate">0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Net P&amp;L</div>
+        <div class="kpi-val" id="kpiNetPnl">$0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Net R / Points</div>
+        <div class="kpi-val" id="kpiNetR">0.0R</div>
+      </div>
+    </div>
+
+    <div class="card gold-edge">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Discipline Edge</h2>
+          <p class="card-sub">Rules Followed vs. Rules Broken</p>
+        </div>
+        <span class="badge badge-gold" id="ruleDeltaBadge">--</span>
+      </div>
+
+      <div class="grid-2 mb-8">
+        <div class="compare-box followed">
+          <div class="kpi-label" style="color:#86EFAC;">Rules Followed</div>
+          <div class="kpi-val pos" id="followedWinRate">0%</div>
+          <div class="small-muted"><span id="followedNetR">0.0R</span> · <span id="followedCount">0</span> trades</div>
+        </div>
+        <div class="compare-box broken">
+          <div class="kpi-label" style="color:#FCA5A5;">Rules Broken</div>
+          <div class="kpi-val neg" id="brokenWinRate">0%</div>
+          <div class="small-muted"><span id="brokenNetR">0.0R</span> · <span id="brokenCount">0</span> trades</div>
+        </div>
+      </div>
+
+      <svg class="svg-chart" id="disciplineChart" viewBox="0 0 360 116" role="img" aria-label="Win rate comparison chart"></svg>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Session Performance (US vs. London vs. Asia)</div>
+      <div class="sess-breakdown-grid" id="sessionBreakdownGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Futures &amp; Guardrail Breakdown</div>
+      <div class="insight-item">
+        <div class="insight-icon">!</div>
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Top Emotional Leak</div>
+          <div id="topLeakText" style="font-size:14px;font-weight:700;">Log trades to detect leaks</div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon">★</div>
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Best Setup Tag</div>
+          <div id="bestSetupText" style="font-size:14px;font-weight:700;">Log trades to rank setups</div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon">◈</div>
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Top Futures Contract</div>
+          <div id="topInstrumentText" style="font-size:14px;font-weight:700;">Log trades to rank contracts</div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-icon">⚖</div>
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Guardrail &amp; Consistency Watch</div>
+          <div id="guardrailWatchText" style="font-size:14px;font-weight:700;">0 contract violations</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Coaching Takeaway</h2>
+          <p class="card-sub">Instant local readout · Render AI hook ready</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-gold" id="generateAiHookBtn">AI Summary</button>
+      </div>
+      <div class="coaching-box" id="coachingText">Add at least one trade log to generate a discipline coaching readout.</div>
+      <pre class="code-preview mt-8" id="aiHookPreview" style="display:none;"></pre>
+    </div>
+  </section>
+
+  <!-- TAB 5: FREE VS PRO SUBSCRIPTION PREVIEW -->
+  <section class="view" id="view-pro" aria-label="Subscription and Entitlements">
+    <div class="card gold-edge">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Entitlement Flow Preview</h2>
+          <p class="card-sub">Google Play Billing (Android) + Stripe (Web)</p>
+        </div>
+        <span class="badge badge-gold" id="proStatusBadge">FREE TIER</span>
+      </div>
+
+      <div class="seg-row mb-8" id="billingPlatformRow">
+        <button type="button" class="seg-btn active-gold" data-platform="android">Google Play (Android)</button>
+        <button type="button" class="seg-btn" data-platform="web">Stripe (Web)</button>
+      </div>
+
+      <div id="billingFlowSteps"></div>
+    </div>
+
+    <div class="plan-card">
+      <div class="section-label">Free Starter</div>
+      <div class="price-row">
+        <span class="price-big" style="color:var(--text);">$0</span>
+        <span class="small-muted">/ forever</span>
+      </div>
+      <ul class="feature-list">
+        <li><span class="check-mark">✓</span> Live 9:30 AM ET futures countdown &amp; alerts</li>
+        <li><span class="check-mark">✓</span> Prop Eval, Prop Funded &amp; Personal account modes</li>
+        <li><span class="check-mark">✓</span> Offline MNQ/NQ/MES/ES/CL/GC trade log + CSV/JSON</li>
+        <li><span class="check-mark">✓</span> Instant local discipline edge &amp; consistency tracker</li>
+      </ul>
+    </div>
+
+    <div class="plan-card featured">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="section-label" style="margin:0;">Pro Discipline</div>
+        <span class="badge badge-gold">PRO PREVIEW</span>
+      </div>
+      <div class="price-row">
+        <span class="price-big">$9.99</span>
+        <span class="small-muted">/ mo · or $79/yr</span>
+      </div>
+      <ul class="feature-list">
+        <li><span class="check-mark">✓</span> Cloud sync across phone &amp; web (Render + Neon)</li>
+        <li><span class="check-mark">✓</span> Weekly AI futures coaching &amp; tilt-leak summary</li>
+        <li><span class="check-mark">✓</span> Unlimited custom prop-firm &amp; personal profiles</li>
+        <li><span class="check-mark">✓</span> Payout readiness alerts &amp; custom rule templates</li>
+      </ul>
+      <button type="button" class="btn btn-gold btn-block" id="simulateProBtn">Preview Pro Unlock (Local Test)</button>
+      <div class="small-muted mt-8" style="text-align:center;">Preview toggle only — live billing activates after Play Console / Stripe setup.</div>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Tab Navigation -->
+<nav class="bottom-nav" aria-label="Primary Navigation">
+  <div class="nav-inner">
+    <button type="button" class="nav-btn active" data-tab="check">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Check</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="log">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Log</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="history">
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+      <span>History</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="insights">
+      <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 3 5-7"/></svg>
+      <span>Insights</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="pro">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+      <span>Pro</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Edit Guardrails Modal -->
+<div class="modal-backdrop" id="guardrailModal" role="dialog" aria-modal="true" aria-labelledby="guardrailModalTitle">
+  <div class="modal-sheet">
+    <h3 id="guardrailModalTitle" style="margin:0 0 4px;font-size:17px;">Edit Account Guardrails</h3>
+    <p class="small-muted" style="margin:0 0 12px;">Customize limits to match your prop firm or personal risk plan.</p>
+    <form id="guardrailForm">
+      <div class="mb-8">
+        <label class="field-label" for="gName">Account Label</label>
+        <input type="text" id="gName" maxlength="40" required>
+      </div>
+      <div class="grid-2 mb-8">
+        <div>
+          <label class="field-label" for="gDll">Daily Loss Limit ($)</label>
+          <input type="number" step="50" min="0" id="gDll" required>
+        </div>
+        <div>
+          <label class="field-label" for="gMaxCt">Max Contracts</label>
+          <input type="number" step="1" min="1" id="gMaxCt" required>
+        </div>
+      </div>
+      <div class="grid-2 mb-8">
+        <div>
+          <label class="field-label" for="gDrawdown">Max / Trailing DD Buffer ($)</label>
+          <input type="number" step="50" min="0" id="gDrawdown" required>
+        </div>
+        <div>
+          <label class="field-label" for="gTarget">Profit / Payout Target ($)</label>
+          <input type="number" step="100" min="0" id="gTarget" required>
+        </div>
+      </div>
+      <div class="grid-2 mb-8">
+        <div>
+          <label class="field-label" for="gConsistency">Consistency Cap (%)</label>
+          <input type="number" step="5" min="0" max="100" id="gConsistency" required>
+        </div>
+        <div>
+          <label class="field-label" for="gWinDaysReq">Min Winning Days</label>
+          <input type="number" step="1" min="0" max="30" id="gWinDaysReq" required>
+        </div>
+      </div>
+      <div class="grid-2 mt-12">
+        <button type="button" class="btn btn-dark" id="guardrailCancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-gold">Save Guardrails</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- In-Page Confirmation Modal -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-sheet">
+    <h3 id="confirmTitle" style="margin:0 0 6px;font-size:17px;">Confirm Action</h3>
+    <p id="confirmMessage" class="small-muted" style="margin:0 0 16px;font-size:14px;"></p>
+    <div class="grid-2">
+      <button type="button" class="btn btn-dark" id="confirmCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'td_futures_log_v3';
+
+  var CONTRACT_SPECS = {
+    MNQ: { tickSize: 0.25, tickValue: 0.50, ticksPerPoint: 4, pointValue: 2.00 },
+    NQ:  { tickSize: 0.25, tickValue: 5.00, ticksPerPoint: 4, pointValue: 20.00 },
+    MES: { tickSize: 0.25, tickValue: 1.25, ticksPerPoint: 4, pointValue: 5.00 },
+    ES:  { tickSize: 0.25, tickValue: 12.50, ticksPerPoint: 4, pointValue: 50.00 },
+    CL:  { tickSize: 0.01, tickValue: 10.00, ticksPerPoint: 100, pointValue: 1000.00 },
+    GC:  { tickSize: 0.10, tickValue: 10.00, ticksPerPoint: 10, pointValue: 100.00 }
+  };
+
+  var TICKERS = ['MNQ', 'NQ', 'MES', 'ES', 'CL', 'GC'];
+  var SESSIONS = ['Pre-Market', '9:30 Open Drive', 'NY AM', 'NY Lunch', 'NY PM'];
+  var SETUPS = ['Liquidity Sweep', 'ORB', 'FVG Reclaim', 'Gap Fill', 'Trend Pullback', 'Mean Reversion'];
+  var EMOTIONS = ['Calm', 'Disciplined', 'FOMO', 'Revenge', 'Hesitant', 'Overconfident', 'Tilted'];
+  var READINESS_LABELS = { 1: 'Tilted', 2: 'Tense', 3: 'Neutral', 4: 'Focused', 5: 'Locked In' };
+
+  var MARKET_SESSIONS = {
+    US:     { key: 'US', label: 'US (9:30 AM ET)', short: 'US · NY', openMin: 9 * 60 + 30, closeMin: 16 * 60, wraps: false },
+    London: { key: 'London', label: 'London (3:00 AM ET)', short: 'London', openMin: 3 * 60, closeMin: 8 * 60 + 30, wraps: false },
+    Asia:   { key: 'Asia', label: 'Asia (7:00 PM ET)', short: 'Asia', openMin: 19 * 60, closeMin: 2 * 60, wraps: true }
+  };
+
+  var DEFAULT_RULES_BY_SESSION = {
+    US: [
+      { id: 'us1', text: 'Daily loss limit (DLL) locked in platform risk settings' },
+      { id: 'us2', text: 'Trailing / max drawdown buffer verified before first click' },
+      { id: 'us3', text: 'Contract size within account max limit (no oversizing)' },
+      { id: 'us4', text: 'High-impact US macro catalysts checked (8:30 / 10:00 ET)' },
+      { id: 'us5', text: 'Asia/London highs & lows (ONH/ONL) + BSL/SSL marked' },
+      { id: 'us6', text: 'Wait for 9:30 AM ET opening volatility confirmation' },
+      { id: 'us7', text: 'No revenge trading & respect consistency cap' }
+    ],
+    London: [
+      { id: 'ld1', text: 'Asia session high/low range & liquidity sweeps marked' },
+      { id: 'ld2', text: 'Daily loss limit & reduced London sizing confirmed' },
+      { id: 'ld3', text: 'EUR / GBP high-impact news checked (2:00–4:30 AM ET)' },
+      { id: 'ld4', text: 'No chasing initial 3:00 AM ET open spike' },
+      { id: 'ld5', text: 'Flat or risk-free before 8:30 AM ET US news release' }
+    ],
+    Asia: [
+      { id: 'as1', text: 'Prior NY close, settlement & PDH/PDL marked' },
+      { id: 'as2', text: 'Verify low-volume spread & reduced contract sizing' },
+      { id: 'as3', text: 'JPY / CNY / AUD overnight catalysts checked' },
+      { id: 'as4', text: 'Avoid forcing breakouts inside tight Asia chop' },
+      { id: 'as5', text: 'Hard daily loss limit locked before stepping away' }
+    ]
+  };
+
+  var DEFAULT_ACCOUNTS = {
+    prop_eval: {
+      type: 'prop_eval', label: '50K Prop Evaluation', shortLabel: 'Prop Eval',
+      dailyLossLimit: 1000, maxDrawdown: 2000, maxContracts: 5,
+      profitTarget: 3000, consistencyPct: 50, winDaysReq: 2
+    },
+    prop_funded: {
+      type: 'prop_funded', label: '50K Prop Funded (XFA)', shortLabel: 'Prop Funded',
+      dailyLossLimit: 1000, maxDrawdown: 2000, maxContracts: 5,
+      profitTarget: 2000, consistencyPct: 40, winDaysReq: 5
+    },
+    personal: {
+      type: 'personal', label: 'Personal Futures Account', shortLabel: 'Personal',
+      dailyLossLimit: 500, maxDrawdown: 1500, maxContracts: 3,
+      profitTarget: 2500, consistencyPct: 0, winDaysReq: 0
+    }
+  };
+
+  var MARKET_HOLIDAYS = {
+    '2026-01-01': true, '2026-01-19': true, '2026-02-16': true, '2026-04-03': true,
+    '2026-05-25': true, '2026-06-19': true, '2026-07-03': true, '2026-09-07': true,
+    '2026-11-26': true, '2026-12-25': true
+  };
+
+  var confirmCallback = null;
+  var lastAlertKey = '';
+  var toastTimer = null;
+
+  function safeReadStorage() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function safeWriteStorage(data) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function getEtParts(date) {
+    var fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: false
+    });
+    var parts = fmt.formatToParts(date);
+    var map = {};
+    for (var i = 0; i < parts.length; i++) map[parts[i].type] = parts[i].value;
+    var hour = parseInt(map.hour, 10);
+    if (hour === 24) hour = 0;
+    return {
+      year: parseInt(map.year, 10), month: parseInt(map.month, 10), day: parseInt(map.day, 10),
+      weekday: map.weekday, hour: hour, minute: parseInt(map.minute, 10), second: parseInt(map.second, 10),
+      dateStr: map.year + '-' + map.month + '-' + map.day
+    };
+  }
+
+  function shiftIso(iso, daysBack) {
+    var p = iso.split('-');
+    var d = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) - daysBack));
+    return d.toISOString().slice(0, 10);
+  }
+
+  function buildDemoLogs(todayStr) {
+    return [
+      { id: 'd1', date: shiftIso(todayStr, 0), accountType: 'prop_eval', marketSession: 'US', instrument: 'MNQ', contracts: 4, direction: 'Long', outcome: 'Win', points: 42.5, ticks: 170, pnl: 340, rMultiple: 2.1, session: '9:30 Open Drive', setup: 'Liquidity Sweep', emotion: 'Disciplined', rulesFollowed: true, note: 'Waited for ONL sweep at 9:34 AM ET before entry.', isDemo: true, createdAt: Date.now() - 3600000 },
+      { id: 'd2', date: shiftIso(todayStr, 1), accountType: 'prop_eval', marketSession: 'US', instrument: 'MNQ', contracts: 6, direction: 'Short', outcome: 'Loss', points: -24.0, ticks: -96, pnl: -288, rMultiple: -1.4, session: 'NY AM', setup: 'ORB', emotion: 'FOMO', rulesFollowed: false, note: 'Sized 6 contracts (over 5 cap) chasing candle close.', isDemo: true, createdAt: Date.now() - 86400000 },
+      { id: 'd3', date: shiftIso(todayStr, 2), accountType: 'prop_funded', marketSession: 'London', instrument: 'NQ', contracts: 1, direction: 'Short', outcome: 'Win', points: 28.0, ticks: 112, pnl: 560, rMultiple: 2.2, session: 'NY AM', setup: 'Liquidity Sweep', emotion: 'Calm', rulesFollowed: true, note: 'Clean BSL rejection after 10:00 AM ET news.', isDemo: true, createdAt: Date.now() - 172800000 },
+      { id: 'd4', date: shiftIso(todayStr, 3), accountType: 'prop_funded', marketSession: 'US', instrument: 'MES', contracts: 3, direction: 'Long', outcome: 'Win', points: 14.5, ticks: 58, pnl: 217.5, rMultiple: 1.5, session: '9:30 Open Drive', setup: 'Gap Fill', emotion: 'Disciplined', rulesFollowed: true, note: 'Partial at VWAP, held runner to gap fill.', isDemo: true, createdAt: Date.now() - 259200000 },
+      { id: 'd5', date: shiftIso(todayStr, 4), accountType: 'personal', marketSession: 'Asia', instrument: 'GC', contracts: 1, direction: 'Long', outcome: 'Win', points: 4.2, ticks: 42, pnl: 420, rMultiple: 1.9, session: 'NY AM', setup: 'FVG Reclaim', emotion: 'Calm', rulesFollowed: true, note: 'Reclaimed NY open FVG cleanly.', isDemo: true, createdAt: Date.now() - 345600000 },
+      { id: 'd6', date: shiftIso(todayStr, 5), accountType: 'personal', marketSession: 'London', instrument: 'ES', contracts: 1, direction: 'Short', outcome: 'Loss', points: -5.5, ticks: -22, pnl: -275, rMultiple: -1.1, session: 'NY Lunch', setup: 'Mean Reversion', emotion: 'Revenge', rulesFollowed: false, note: 'Low-volume lunch chop after missing morning move.', isDemo: true, createdAt: Date.now() - 432000000 }
+    ];
+  }
+
+  function createInitialState() {
+    var todayEt = getEtParts(new Date()).dateStr;
+    return {
+      activeAccount: 'prop_eval',
+      activeMarketSession: 'US',
+      accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
+      rulesBySession: JSON.parse(JSON.stringify(DEFAULT_RULES_BY_SESSION)),
+      checksByDate: {},
+      logs: buildDemoLogs(todayEt),
+      settings: {
+        ruleAlertEnabled: true,
+        soundEnabled: false,
+        apiBaseUrl: '',
+        proPreview: false,
+        billingPlatform: 'android',
+        demoDismissed: false
+      }
+    };
+  }
+
+  var state = safeReadStorage();
+  if (!state || !state.accounts || !state.rulesBySession || !Array.isArray(state.logs)) {
+    state = createInitialState();
+    safeWriteStorage(state);
+  }
+  if (!state.checksByDate) state.checksByDate = {};
+  if (!state.settings) state.settings = createInitialState().settings;
+  if (!state.activeAccount || !state.accounts[state.activeAccount]) state.activeAccount = 'prop_eval';
+  if (!state.activeMarketSession || !MARKET_SESSIONS[state.activeMarketSession]) state.activeMarketSession = 'US';
+
+  var activeTab = 'check';
+  var activeDate = getEtParts(new Date()).dateStr;
+  var historyFilter = 'all';
+  var insightAcctFilter = 'all';
+  var formState = {
+    marketSession: 'US',
+    direction: 'Long',
+    outcome: 'Win',
+    session: '9:30 Open Drive',
+    setup: 'Liquidity Sweep',
+    emotion: 'Disciplined',
+    rulesFollowed: true
+  };
+
+  function persist() { safeWriteStorage(state); }
+
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  function playAlertTone() {
+    if (!state.settings.soundEnabled) return;
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    } catch (e) {}
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    confirmCallback = onConfirm;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  function closeConfirm() {
+    confirmCallback = null;
+    document.getElementById('confirmModal').classList.remove('open');
+  }
+
+  function formatMoney(num) {
+    var n = Number(num) || 0;
+    var sign = n < 0 ? '-' : (n > 0 ? '+' : '');
+    return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
+
+  function formatUsdPlain(num) {
+    var n = Number(num) || 0;
+    return '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+
+  function formatR(num) {
+    var n = Number(num) || 0;
+    return (n > 0 ? '+' : '') + n.toFixed(1) + 'R';
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function accountShort(type) {
+    if (state.accounts[type]) return state.accounts[type].shortLabel;
+    return type === 'prop_funded' ? 'Prop Funded' : (type === 'personal' ? 'Personal' : 'Prop Eval');
+  }
+
+  function getActiveRules() {
+    var ms = state.activeMarketSession || 'US';
+    if (!state.rulesBySession[ms]) state.rulesBySession[ms] = DEFAULT_RULES_BY_SESSION[ms].slice();
+    return state.rulesBySession[ms];
+  }
+
+  function getDayRecord(dateStr) {
+    var key = state.activeAccount + '__' + state.activeMarketSession + '__' + dateStr;
+    if (!state.checksByDate[key]) {
+      state.checksByDate[key] = { checked: {}, readiness: 4, cleared: false, clearedAt: '' };
+    }
+    return state.checksByDate[key];
+  }
+
+  /* Compute Live Guardrail / Payout Compliance Metrics for an Account */
+  function computeAccountStats(acctType) {
+    var acct = state.accounts[acctType];
+    var todayStr = getEtParts(new Date()).dateStr;
+    var logs = state.logs.filter(function (l) { return (l.accountType || 'prop_eval') === acctType; });
+
+    var netPnl = 0;
+    var todayPnl = 0;
+    var dayMap = {};
+    var contractViolations = 0;
+    var runningPeak = 0;
+    var runningEq = 0;
+
+    var chron = logs.slice().sort(function (a, b) { return a.date.localeCompare(b.date); });
+    for (var i = 0; i < chron.length; i++) {
+      var l = chron[i];
+      var pnl = Number(l.pnl) || 0;
+      netPnl += pnl;
+      runningEq += pnl;
+      if (runningEq > runningPeak) runningPeak = runningEq;
+      if (l.date === todayStr) todayPnl += pnl;
+      dayMap[l.date] = (dayMap[l.date] || 0) + pnl;
+      if ((Number(l.contracts) || 0) > (Number(acct.maxContracts) || 999)) contractViolations++;
+    }
+
+    var currentDrawdownUsed = Math.max(0, runningPeak - runningEq);
+    var ddBufferRemaining = Math.max(0, (Number(acct.maxDrawdown) || 0) - currentDrawdownUsed);
+    var dllUsed = todayPnl < 0 ? Math.abs(todayPnl) : 0;
+    var dllLimit = Number(acct.dailyLossLimit) || 0;
+
+    var winningDays = 0;
+    var bestDay = 0;
+    var dayKeys = Object.keys(dayMap);
+    for (var j = 0; j < dayKeys.length; j++) {
+      var dp = dayMap[dayKeys[j]];
+      if (dp >= 150) winningDays++;
+      if (dp > bestDay) bestDay = dp;
+    }
+
+    var consistencyActual = netPnl > 0 ? Math.round((bestDay / netPnl) * 100) : 0;
+    var target = Number(acct.profitTarget) || 0;
+    var targetPct = target > 0 ? Math.min(100, Math.max(0, Math.round((netPnl / target) * 100))) : 0;
+
+    var status = 'COMPLIANT';
+    var badgeClass = 'badge-win';
+    if (dllLimit > 0 && dllUsed >= dllLimit) {
+      status = 'DLL HIT'; badgeClass = 'badge-loss';
+    } else if (ddBufferRemaining <= (acct.maxDrawdown * 0.25)) {
+      status = 'DD RISK'; badgeClass = 'badge-loss';
+    } else if ((dllLimit > 0 && dllUsed >= dllLimit * 0.7) || contractViolations > 0) {
+      status = 'CAUTION'; badgeClass = 'badge-warn';
+    } else if (target > 0 && netPnl >= target && (!acct.winDaysReq || winningDays >= acct.winDaysReq)) {
+      status = acctType === 'prop_funded' ? 'PAYOUT READY' : 'TARGET HIT';
+      badgeClass = 'badge-gold';
+    }
+
+    return {
+      acct: acct, netPnl: netPnl, todayPnl: todayPnl, dllUsed: dllUsed,
+      ddBufferRemaining: ddBufferRemaining, winningDays: winningDays,
+      bestDay: bestDay, consistencyActual: consistencyActual, targetPct: targetPct,
+      contractViolations: contractViolations, status: status, badgeClass: badgeClass
+    };
+  }
+
+  function sessionTiming(sessKey, secOfDay, isWeekend, isHoliday) {
+    var cfg = MARKET_SESSIONS[sessKey];
+    var openSec = cfg.openMin * 60;
+    var closeSec = cfg.closeMin * 60;
+    if (isWeekend || isHoliday) return { live: false, diffToOpen: null, remToClose: null };
+    var live = cfg.wraps ? (secOfDay >= openSec || secOfDay < closeSec) : (secOfDay >= openSec && secOfDay < closeSec);
+    if (live) {
+      var rem = cfg.wraps && secOfDay >= openSec ? (86400 - secOfDay + closeSec) : (closeSec - secOfDay);
+      return { live: true, diffToOpen: 0, remToClose: rem };
+    }
+    var diff = secOfDay < openSec ? (openSec - secOfDay) : (86400 - secOfDay + openSec);
+    return { live: false, diffToOpen: diff, remToClose: 0 };
+  }
+
+  /* Live 3-Session Countdown & Futures Status Banner */
+  function updateMarketBanner() {
+    var et = getEtParts(new Date());
+    document.getElementById('etClock').textContent = pad2(et.hour) + ':' + pad2(et.minute) + ':' + pad2(et.second) + ' ET';
+
+    var isWeekend = et.weekday === 'Sat' || et.weekday === 'Sun';
+    var isHoliday = Boolean(MARKET_HOLIDAYS[et.dateStr]);
+    var secOfDay = et.hour * 3600 + et.minute * 60 + et.second;
+
+    // Update 3-session pill buttons live status
+    var msBtns = document.querySelectorAll('.mkt-sess-btn');
+    for (var m = 0; m < msBtns.length; m++) {
+      var sk = msBtns[m].getAttribute('data-msess');
+      var st = sessionTiming(sk, secOfDay, isWeekend, isHoliday);
+      msBtns[m].classList.toggle('active', sk === state.activeMarketSession);
+      msBtns[m].classList.toggle('is-live', st.live);
+      var subEl = document.getElementById('msTime' + sk);
+      if (subEl) {
+        if (st.live) subEl.textContent = 'LIVE';
+        else if (isWeekend || isHoliday) subEl.textContent = 'CLOSED';
+        else {
+          var dh = Math.floor(st.diffToOpen / 3600);
+          var dm = Math.floor((st.diffToOpen % 3600) / 60);
+          subEl.textContent = 'in ' + dh + 'h ' + pad2(dm) + 'm';
+        }
+      }
+    }
+
+    var liveSess = '';
+    if (!isWeekend && !isHoliday) {
+      if (secOfDay >= 9 * 3600 + 30 * 60 && secOfDay < 10 * 3600) liveSess = 'open';
+      else if (secOfDay >= 10 * 3600 && secOfDay < 11 * 3600 + 30 * 60) liveSess = 'am';
+      else if (secOfDay >= 11 * 3600 + 30 * 60 && secOfDay < 13 * 3600 + 30 * 60) liveSess = 'lunch';
+      else if (secOfDay >= 13 * 3600 + 30 * 60 && secOfDay < 16 * 3600) liveSess = 'pm';
+      else liveSess = 'pre';
+    }
+    var tags = document.querySelectorAll('#sessionPillRow .session-tag');
+    for (var i = 0; i < tags.length; i++) {
+      tags[i].classList.toggle('live', tags[i].getAttribute('data-sess') === liveSess);
+    }
+
+    var dot = document.getElementById('marketDot');
+    var label = document.getElementById('marketPhaseLabel');
+    var val = document.getElementById('countdownValue');
+    var note = document.getElementById('countdownNote');
+    var alertStrip = document.getElementById('openAlertStrip');
+    dot.className = 'status-dot';
+
+    var curKey = state.activeMarketSession;
+    var curCfg = MARKET_SESSIONS[curKey];
+    var curTiming = sessionTiming(curKey, secOfDay, isWeekend, isHoliday);
+    var rules = getActiveRules();
+    var todayRec = getDayRecord(et.dateStr);
+    var doneRules = rules.filter(function (r) { return Boolean(todayRec.checked[r.id]); }).length;
+    var incomplete = doneRules < rules.length || !todayRec.cleared;
+
+    if (isWeekend || isHoliday) {
+      label.textContent = isHoliday ? 'CME HOLIDAY · CLOSED' : 'WEEKEND · CLOSED';
+      val.textContent = 'PREP MODE';
+      note.textContent = curCfg.label + ' — next trading session';
+      alertStrip.classList.remove('visible');
+    } else if (curTiming.live) {
+      var rem = curTiming.remToClose;
+      dot.classList.add('open');
+      label.textContent = curKey.toUpperCase() + ' SESSION LIVE';
+      val.textContent = pad2(Math.floor(rem / 3600)) + ':' + pad2(Math.floor((rem % 3600) / 60)) + ':' + pad2(rem % 60);
+      note.textContent = 'Remaining in ' + curCfg.short + ' session';
+      if (incomplete && state.settings.ruleAlertEnabled) {
+        alertStrip.textContent = curKey + ' (' + accountShort(state.activeAccount) + ') is NOT cleared yet. Lock in guardrails first.';
+        alertStrip.classList.add('visible');
+      } else {
+        alertStrip.classList.remove('visible');
+      }
+    } else {
+      var diff = curTiming.diffToOpen;
+      val.textContent = pad2(Math.floor(diff / 3600)) + ':' + pad2(Math.floor((diff % 3600) / 60)) + ':' + pad2(diff % 60);
+      note.textContent = 'Until ' + curCfg.label + ' Open';
+      if (diff <= 1800 && incomplete && state.settings.ruleAlertEnabled) {
+        dot.classList.add('alert');
+        label.textContent = 'RULE CHECK ALERT · ' + curKey.toUpperCase();
+        alertStrip.textContent = Math.ceil(diff / 60) + 'm to ' + curCfg.short + ' open — ' + (rules.length - doneRules) + ' rule(s) left.';
+        alertStrip.classList.add('visible');
+        var aKey = et.dateStr + '-' + curKey + '-' + (diff <= 300 ? '5m' : '30m');
+        if (lastAlertKey !== aKey && (diff <= 300 || diff === 1800)) {
+          lastAlertKey = aKey;
+          playAlertTone();
+        }
+      } else {
+        label.textContent = todayRec.cleared ? ('CLEARED · ' + curKey.toUpperCase()) : ('PRE-MARKET · ' + curKey.toUpperCase());
+        alertStrip.classList.remove('visible');
+      }
+    }
+
+    var alertBtn = document.getElementById('toggleRuleAlertBtn');
+    alertBtn.classList.toggle('active', Boolean(state.settings.ruleAlertEnabled));
+    alertBtn.setAttribute('aria-pressed', state.settings.ruleAlertEnabled ? 'true' : 'false');
+    alertBtn.innerHTML = '<span>' + (state.settings.ruleAlertEnabled ? '●' : '○') + '</span> Rule Alert: ' + (state.settings.ruleAlertEnabled ? 'ON' : 'OFF');
+
+    var soundBtn = document.getElementById('toggleSoundBtn');
+    soundBtn.classList.toggle('active', Boolean(state.settings.soundEnabled));
+    soundBtn.setAttribute('aria-pressed', state.settings.soundEnabled ? 'true' : 'false');
+    soundBtn.textContent = 'Sound Cue: ' + (state.settings.soundEnabled ? 'ON' : 'OFF');
+  }
+
+  function renderAccountSwitcher() {
+    var tabs = document.querySelectorAll('.account-switcher .acct-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('active', tabs[i].getAttribute('data-acct') === state.activeAccount);
+    }
+  }
+
+  function renderTierUi() {
+    var isPro = Boolean(state.settings.proPreview);
+    var hb = document.getElementById('headerTierBtn');
+    hb.textContent = isPro ? 'PRO PREVIEW' : 'FREE';
+    hb.classList.toggle('pro', isPro);
+    var b = document.getElementById('proStatusBadge');
+    b.textContent = isPro ? 'PRO UNLOCKED (TEST)' : 'FREE TIER';
+    b.className = isPro ? 'badge badge-win' : 'badge badge-gold';
+    var sb = document.getElementById('simulateProBtn');
+    sb.textContent = isPro ? 'Switch Back to Free Tier (Test)' : 'Preview Pro Unlock (Local Test)';
+    sb.className = isPro ? 'btn btn-dark btn-block' : 'btn btn-gold btn-block';
+  }
+
+  function renderDemoBanner() {
+    var hasDemo = state.logs.some(function (l) { return l.isDemo; });
+    document.getElementById('demoBanner').classList.toggle('visible', hasDemo && !state.settings.demoDismissed);
+  }
+
+  /* Render Tab 1: Guardrails + Pre-Market Checklist */
+  function renderCheckView() {
+    renderAccountSwitcher();
+    var s = computeAccountStats(state.activeAccount);
+    var a = s.acct;
+
+    document.getElementById('activeAccountTitle').textContent = a.label;
+    document.getElementById('activeAccountSub').textContent = a.type === 'personal'
+      ? 'Personal futures risk limits & growth goal'
+      : (a.type === 'prop_funded' ? 'Funded account guardrails & payout readiness' : 'Evaluation rules, drawdown buffer & target progress');
+
+    var cBadge = document.getElementById('complianceBadge');
+    cBadge.textContent = s.status;
+    cBadge.className = 'badge ' + s.badgeClass;
+
+    document.getElementById('guardDllVal').textContent = formatUsdPlain(a.dailyLossLimit);
+    document.getElementById('guardDllSub').textContent = 'Today loss used: ' + formatUsdPlain(s.dllUsed);
+    document.getElementById('dllCell').className = 'guard-cell ' + (s.dllUsed >= a.dailyLossLimit && a.dailyLossLimit > 0 ? 'danger' : (s.dllUsed >= a.dailyLossLimit * 0.7 ? 'warn' : 'ok'));
+
+    document.getElementById('guardDdVal').textContent = formatUsdPlain(s.ddBufferRemaining);
+    document.getElementById('guardDdSub').textContent = 'of ' + formatUsdPlain(a.maxDrawdown) + ' max DD';
+    document.getElementById('ddCell').className = 'guard-cell ' + (s.ddBufferRemaining <= a.maxDrawdown * 0.25 ? 'danger' : 'ok');
+
+    document.getElementById('guardMaxCtVal').textContent = a.maxContracts;
+    document.getElementById('guardMaxCtSub').textContent = s.contractViolations > 0
+      ? (s.contractViolations + ' violation(s) logged!')
+      : 'Hard cap per trade';
+
+    document.getElementById('guardFourthLabel').textContent = a.type === 'prop_funded' ? 'Payout Goal' : (a.type === 'personal' ? 'Profit Goal' : 'Profit Target');
+    document.getElementById('guardFourthVal').textContent = formatUsdPlain(a.profitTarget);
+    document.getElementById('guardFourthSub').textContent = 'Net: ' + formatMoney(s.netPnl);
+
+    document.getElementById('targetBarLabel').textContent = a.type === 'prop_funded' ? 'Payout Target Progress' : 'Target Progress';
+    document.getElementById('targetBarPct').textContent = s.targetPct + '%';
+    document.getElementById('targetProgressBar').style.width = s.targetPct + '%';
+
+    if (a.consistencyPct > 0) {
+      var okCons = s.consistencyActual <= a.consistencyPct;
+      document.getElementById('payoutStatusLine').textContent =
+        'Consistency: Best day ' + s.consistencyActual + '% (cap ' + a.consistencyPct + '% · ' + (okCons ? 'OK' : 'ABOVE CAP') + ')' +
+        (a.winDaysReq > 0 ? ' · Win days: ' + s.winningDays + '/' + a.winDaysReq : '');
+    } else {
+      document.getElementById('payoutStatusLine').textContent = 'Personal account — no prop consistency cap active.';
+    }
+
+    // Checklist (per active market session)
+    document.getElementById('checklistSessionTitle').textContent = MARKET_SESSIONS[state.activeMarketSession].label + ' Pre-Market Check';
+    document.getElementById('checkDateInput').value = activeDate;
+    var rules = getActiveRules();
+    var rec = getDayRecord(activeDate);
+    var total = rules.length;
+    var done = 0;
+    var html = '';
+    for (var i = 0; i < total; i++) {
+      var r = rules[i];
+      var checked = Boolean(rec.checked[r.id]);
+      if (checked) done++;
+      html += '<div class="rule-item ' + (checked ? 'checked' : '') + '">' +
+        '<button type="button" class="rule-check-btn" data-rule-toggle="' + escapeHtml(r.id) + '" aria-label="Toggle rule">' + (checked ? '✓' : '') + '</button>' +
+        '<div class="rule-text" data-rule-toggle="' + escapeHtml(r.id) + '">' + escapeHtml(r.text) + '</div>' +
+        '<button type="button" class="icon-btn" data-rule-delete="' + escapeHtml(r.id) + '" aria-label="Delete rule">×</button>' +
+      '</div>';
+    }
+    document.getElementById('rulesList').innerHTML = html || '<div class="empty-state">No rules configured yet.</div>';
+    document.getElementById('checkProgressLabel').textContent = done + ' / ' + total;
+    document.getElementById('checkProgressBar').style.width = (total > 0 ? Math.round((done / total) * 100) : 0) + '%';
+
+    var rHtml = '';
+    for (var n = 1; n <= 5; n++) {
+      rHtml += '<button type="button" class="rating-btn ' + (rec.readiness === n ? 'active' : '') + '" data-readiness="' + n + '">' +
+        n + '<span>' + READINESS_LABELS[n] + '</span></button>';
+    }
+    document.getElementById('readinessRow').innerHTML = rHtml;
+
+    var box = document.getElementById('clearanceBox');
+    box.classList.toggle('cleared', Boolean(rec.cleared));
+    if (rec.cleared) {
+      document.getElementById('clearanceTitle').textContent = 'Cleared: ' + state.activeMarketSession + ' · ' + a.shortLabel;
+      document.getElementById('clearanceBadge').textContent = 'LOCKED IN';
+      document.getElementById('clearanceBadge').className = 'badge badge-win';
+      document.getElementById('clearanceMeta').textContent = 'Locked ' + rec.clearedAt + ' · Readiness ' + rec.readiness + '/5 · ' + done + '/' + total + ' rules checked.';
+      document.getElementById('toggleClearanceBtn').textContent = 'Unlock to Edit Checklist';
+      document.getElementById('toggleClearanceBtn').className = 'btn btn-dark btn-block';
+    } else {
+      var ready = total > 0 && done === total && rec.readiness >= 3;
+      document.getElementById('clearanceTitle').textContent = 'Not Cleared Yet';
+      document.getElementById('clearanceBadge').textContent = ready ? 'READY' : 'PENDING';
+      document.getElementById('clearanceBadge').className = ready ? 'badge badge-gold' : 'badge badge-warn';
+      document.getElementById('clearanceMeta').textContent = ready
+        ? 'All rules checked and readiness ' + rec.readiness + '/5. Lock in before clicking buy/sell.'
+        : 'Remaining: ' + (total - done) + ' unchecked rule(s)' + (rec.readiness < 3 ? ' · Readiness below 3/5.' : '.');
+      document.getElementById('toggleClearanceBtn').textContent = 'Lock In: Cleared to Trade';
+      document.getElementById('toggleClearanceBtn').className = 'btn btn-gold btn-block';
+    }
+  }
+
+  /* Render Tab 2: Futures Log Form Helpers */
+  function updateContractSpecHint() {
+    var sym = document.getElementById('customTickerInput').value.trim().toUpperCase();
+    var spec = CONTRACT_SPECS[sym];
+    document.getElementById('specHint').textContent = spec
+      ? (sym + ': $' + spec.tickValue.toFixed(2) + '/tick · $' + spec.pointValue.toFixed(2) + '/pt (' + spec.ticksPerPoint + ' ticks/pt)')
+      : ('Custom symbol "' + (sym || '—') + '" — enter P&L ($) directly.');
+
+    var acctKey = document.getElementById('logAccountSelect').value || state.activeAccount;
+    var maxCt = (state.accounts[acctKey] && state.accounts[acctKey].maxContracts) || 999;
+    var ct = parseInt(document.getElementById('contractsInput').value, 10) || 0;
+    var warnEl = document.getElementById('contractWarnBanner');
+    if (ct > maxCt) {
+      warnEl.textContent = 'Guardrail Warning: ' + ct + ' contracts exceeds ' + accountShort(acctKey) + ' max cap of ' + maxCt + '.';
+      warnEl.classList.add('visible');
+    } else {
+      warnEl.classList.remove('visible');
+    }
+  }
+
+  function renderLogFormChips() {
+    var sym = document.getElementById('customTickerInput').value.trim().toUpperCase();
+    document.getElementById('tickerChips').innerHTML = TICKERS.map(function (t) {
+      return '<button type="button" class="chip ' + (sym === t ? 'active' : '') + '" data-ticker="' + t + '">' + t + '</button>';
+    }).join('');
+    document.getElementById('sessionChips').innerHTML = SESSIONS.map(function (s) {
+      return '<button type="button" class="chip ' + (formState.session === s ? 'active' : '') + '" data-session="' + escapeHtml(s) + '">' + escapeHtml(s) + '</button>';
+    }).join('');
+    document.getElementById('setupChips').innerHTML = SETUPS.map(function (s) {
+      return '<button type="button" class="chip ' + (formState.setup === s ? 'active' : '') + '" data-setup="' + escapeHtml(s) + '">' + escapeHtml(s) + '</button>';
+    }).join('');
+    document.getElementById('emotionChips').innerHTML = EMOTIONS.map(function (em) {
+      return '<button type="button" class="chip ' + (formState.emotion === em ? 'active' : '') + '" data-emotion="' + escapeHtml(em) + '">' + escapeHtml(em) + '</button>';
+    }).join('');
+
+    var lmsBtns = document.querySelectorAll('#logMarketSessionRow .seg-btn');
+    for (var m = 0; m < lmsBtns.length; m++) {
+      var mv = lmsBtns[m].getAttribute('data-lms');
+      lmsBtns[m].className = 'seg-btn' + (mv === formState.marketSession ? ' active-gold' : '');
+    }
+    var dBtns = document.querySelectorAll('#directionRow .seg-btn');
+    for (var d = 0; d < dBtns.length; d++) {
+      var dv = dBtns[d].getAttribute('data-dir');
+      dBtns[d].className = 'seg-btn' + (dv === formState.direction ? (dv === 'Long' ? ' active-win' : ' active-loss') : '');
+    }
+
+    var oBtns = document.querySelectorAll('#outcomeRow .seg-btn');
+    for (var i = 0; i < oBtns.length; i++) {
+      var ov = oBtns[i].getAttribute('data-outcome');
+      oBtns[i].className = 'seg-btn' + (ov === formState.outcome ? (ov === 'Win' ? ' active-win' : (ov === 'Loss' ? ' active-loss' : ' active-gold')) : '');
+    }
+
+    var rBtns = document.querySelectorAll('#rulesFollowedRow .seg-btn');
+    for (var j = 0; j < rBtns.length; j++) {
+      var rv = rBtns[j].getAttribute('data-followed') === 'yes';
+      rBtns[j].className = 'seg-btn' + (rv === formState.rulesFollowed ? (rv ? ' active-win' : ' active-loss') : '');
+    }
+    updateContractSpecHint();
+  }
+
+  function resetLogForm() {
+    document.getElementById('editingId').value = '';
+    document.getElementById('editingBadge').style.display = 'none';
+    document.getElementById('logFormTitle').textContent = '30-Second Futures Log';
+    document.getElementById('saveLogBtn').textContent = 'Save Futures Log';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+    document.getElementById('logDate').value = getEtParts(new Date()).dateStr;
+    document.getElementById('logAccountSelect').value = state.activeAccount;
+    document.getElementById('customTickerInput').value = 'MNQ';
+    document.getElementById('contractsInput').value = '2';
+    document.getElementById('pointsInput').value = '';
+    document.getElementById('ticksInput').value = '';
+    document.getElementById('pnlInput').value = '';
+    document.getElementById('rInput').value = '';
+    document.getElementById('noteInput').value = '';
+    formState = { marketSession: state.activeMarketSession, direction: 'Long', outcome: 'Win', session: '9:30 Open Drive', setup: 'Liquidity Sweep', emotion: 'Disciplined', rulesFollowed: true };
+    renderLogFormChips();
+  }
+
+  function startEditLog(id) {
+    var entry = state.logs.find(function (l) { return l.id === id; });
+    if (!entry) return;
+    document.getElementById('editingId').value = entry.id;
+    document.getElementById('editingBadge').style.display = 'inline-flex';
+    document.getElementById('logFormTitle').textContent = 'Edit Futures Log';
+    document.getElementById('saveLogBtn').textContent = 'Update Futures Log';
+    document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+    document.getElementById('logDate').value = entry.date;
+    document.getElementById('logAccountSelect').value = entry.accountType || 'prop_eval';
+    document.getElementById('customTickerInput').value = entry.instrument;
+    document.getElementById('contractsInput').value = entry.contracts || 1;
+    document.getElementById('pointsInput').value = entry.points != null ? entry.points : '';
+    document.getElementById('ticksInput').value = entry.ticks != null ? entry.ticks : '';
+    document.getElementById('pnlInput').value = entry.pnl;
+    document.getElementById('rInput').value = entry.rMultiple;
+    document.getElementById('noteInput').value = entry.note || '';
+    formState.marketSession = entry.marketSession || 'US';
+    formState.direction = entry.direction || 'Long';
+    formState.outcome = entry.outcome || 'Win';
+    formState.session = entry.session || '9:30 Open Drive';
+    formState.setup = entry.setup || 'Liquidity Sweep';
+    formState.emotion = entry.emotion || 'Disciplined';
+    formState.rulesFollowed = Boolean(entry.rulesFollowed);
+    renderLogFormChips();
+    switchTab('log');
+  }
+
+  /* Render Tab 3: History */
+  function renderHistoryView() {
+    var filterBtns = document.querySelectorAll('#historyFilterChips .chip');
+    for (var i = 0; i < filterBtns.length; i++) {
+      filterBtns[i].classList.toggle('active', filterBtns[i].getAttribute('data-filter') === historyFilter);
+    }
+    var sorted = state.logs.slice().sort(function (a, b) {
+      if (a.date !== b.date) return b.date.localeCompare(a.date);
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    var filtered = sorted.filter(function (l) {
+      if (historyFilter === 'active_acct') return (l.accountType || 'prop_eval') === state.activeAccount;
+      if (historyFilter === 'US' || historyFilter === 'London' || historyFilter === 'Asia') return (l.marketSession || 'US') === historyFilter;
+      if (historyFilter === 'followed') return l.rulesFollowed;
+      if (historyFilter === 'broken') return !l.rulesFollowed;
+      if (historyFilter === 'win') return l.outcome === 'Win';
+      if (historyFilter === 'loss') return l.outcome === 'Loss';
+      return true;
+    });
+    document.getElementById('historyCountLabel').textContent = state.logs.length;
+    document.getElementById('apiBaseUrlInput').value = state.settings.apiBaseUrl || '';
+
+    var listEl = document.getElementById('historyList');
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">No trade logs match this filter yet. Tap <strong>+ Log</strong> to add your session.</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(function (l) {
+      var cls = l.outcome === 'Win' ? 'win' : (l.outcome === 'Loss' ? 'loss' : 'be');
+      var pnlCls = l.pnl > 0 ? 'pos' : (l.pnl < 0 ? 'neg' : 'flat');
+      var maxCt = (state.accounts[l.accountType || 'prop_eval'] || {}).maxContracts || 999;
+      var overCap = (Number(l.contracts) || 0) > maxCt;
+      var ptsStr = (l.points != null && l.points !== '' && !isNaN(l.points)) ? (Number(l.points) > 0 ? '+' : '') + Number(l.points).toFixed(2) + ' pts' : '';
+      return '<article class="log-card ' + cls + '">' +
+        '<div class="log-top">' +
+          '<div><span class="log-instrument">' + escapeHtml(l.instrument) + '</span> <span class="small-muted">' + escapeHtml((l.contracts || 1) + 'ct ' + (l.direction || 'Long')) + '</span><div class="small-muted">' + escapeHtml(l.date) + ' · ' + escapeHtml(l.session || 'NY Session') + '</div></div>' +
+          '<div class="log-pnl ' + pnlCls + '">' + formatMoney(l.pnl) + '<div style="font-size:11.5px;opacity:0.85;">' + formatR(l.rMultiple) + (ptsStr ? ' · ' + ptsStr : '') + '</div></div>' +
+        '</div>' +
+        '<div class="log-meta">' +
+          '<span class="badge badge-gold">' + escapeHtml(l.marketSession || 'US') + '</span>' +
+          '<span class="badge badge-neutral">' + escapeHtml(accountShort(l.accountType || 'prop_eval')) + '</span>' +
+          '<span class="badge ' + (l.rulesFollowed ? 'badge-win' : 'badge-loss') + '">' + (l.rulesFollowed ? 'COMPLIANT' : 'RULE BROKEN') + '</span>' +
+          (overCap ? '<span class="badge badge-loss">OVER CAP</span>' : '') +
+          '<span class="badge badge-gold">' + escapeHtml(l.setup) + '</span>' +
+          '<span class="badge badge-neutral">' + escapeHtml(l.emotion) + '</span>' +
+        '</div>' +
+        (l.note ? '<div class="log-note">' + escapeHtml(l.note) + '</div>' : '') +
+        '<div class="log-actions">' +
+          '<span class="small-muted">' + escapeHtml(l.outcome) + (l.ticks ? ' · ' + l.ticks + ' ticks' : '') + '</span>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" class="btn btn-sm btn-dark" data-edit-id="' + escapeHtml(l.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" data-delete-id="' + escapeHtml(l.id) + '">Delete</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* Insights Computation */
+  function computeInsights() {
+    var logs = state.logs.filter(function (l) {
+      return insightAcctFilter === 'all' || (l.accountType || 'prop_eval') === insightAcctFilter;
+    });
+    var total = logs.length, wins = 0, netPnl = 0, netR = 0, netPts = 0, overCapCount = 0;
+    var followed = { count: 0, wins: 0, netR: 0 }, broken = { count: 0, wins: 0, netR: 0 };
+    var emotions = {}, setups = {}, instruments = {};
+
+    for (var i = 0; i < total; i++) {
+      var l = logs[i];
+      var isWin = l.outcome === 'Win';
+      var r = Number(l.rMultiple) || 0;
+      var pnl = Number(l.pnl) || 0;
+      var pts = Number(l.points) || 0;
+      if (isWin) wins++;
+      netPnl += pnl; netR += r; netPts += pts;
+
+      var maxCt = (state.accounts[l.accountType || 'prop_eval'] || {}).maxContracts || 999;
+      if ((Number(l.contracts) || 0) > maxCt) overCapCount++;
+
+      var b = l.rulesFollowed ? followed : broken;
+      b.count++; if (isWin) b.wins++; b.netR += r;
+
+      var em = l.emotion || 'Unspecified';
+      if (!emotions[em]) emotions[em] = { name: em, count: 0, netR: 0 };
+      emotions[em].count++; emotions[em].netR += r;
+
+      var st = l.setup || 'Unspecified';
+      if (!setups[st]) setups[st] = { name: st, count: 0, wins: 0, netR: 0 };
+      setups[st].count++; if (isWin) setups[st].wins++; setups[st].netR += r;
+
+      var ins = l.instrument || 'MNQ';
+      if (!instruments[ins]) instruments[ins] = { name: ins, count: 0, netR: 0, pnl: 0 };
+      instruments[ins].count++; instruments[ins].netR += r; instruments[ins].pnl += pnl;
+    }
+
+    var wr = total > 0 ? Math.round((wins / total) * 100) : 0;
+    var fwr = followed.count > 0 ? Math.round((followed.wins / followed.count) * 100) : 0;
+    var bwr = broken.count > 0 ? Math.round((broken.wins / broken.count) * 100) : 0;
+
+    var emList = Object.keys(emotions).map(function (k) { return emotions[k]; }).sort(function (a, b) { return a.netR - b.netR; });
+    var topLeak = emList.length && emList[0].netR < 0 ? emList[0] : null;
+    var sList = Object.keys(setups).map(function (k) { return setups[k]; }).sort(function (a, b) { return b.netR - a.netR; });
+    var bestSetup = sList.length ? sList[0] : null;
+    var iList = Object.keys(instruments).map(function (k) { return instruments[k]; }).sort(function (a, b) { return b.netR - a.netR; });
+    var topInst = iList.length ? iList[0] : null;
+
+    var coaching = 'Add at least one futures trade log to generate a coaching readout.';
+    if (total > 0) {
+      if (broken.count > 0 && followed.netR > broken.netR) {
+        coaching = 'Rule-compliant trades are ' + formatR(followed.netR) + ' (' + fwr + '% WR) vs. ' + formatR(broken.netR) + ' when breaking rules — a ' + (followed.netR - broken.netR).toFixed(1) + 'R gap. ' +
+          (overCapCount > 0 ? 'Eliminate the ' + overCapCount + ' max-contract violation(s) immediately. ' : '') +
+          (topLeak ? 'Main leak: ' + topLeak.name + ' (' + formatR(topLeak.netR) + ').' : '');
+      } else {
+        coaching = 'Solid compliance across ' + total + ' trade(s) (' + formatR(netR) + ', ' + formatMoney(netPnl) + '). ' +
+          (bestSetup ? 'Keep focusing on "' + bestSetup.name + '" (' + formatR(bestSetup.netR) + ') during the NY morning window.' : '');
+      }
+    }
+
+    return {
+      total: total, wr: wr, netPnl: netPnl, netR: netR, netPts: netPts, overCapCount: overCapCount,
+      followed: followed, broken: broken, fwr: fwr, bwr: bwr,
+      topLeak: topLeak, bestSetup: bestSetup, topInst: topInst, coaching: coaching
+    };
+  }
+
+  function renderInsightsView() {
+    var fBtns = document.querySelectorAll('#insightAcctFilterRow .chip');
+    for (var i = 0; i < fBtns.length; i++) {
+      fBtns[i].classList.toggle('active', fBtns[i].getAttribute('data-ia') === insightAcctFilter);
+    }
+    var d = computeInsights();
+    // US / London / Asia breakdown
+    var sessAgg = { US: { count: 0, wins: 0, r: 0, pnl: 0 }, London: { count: 0, wins: 0, r: 0, pnl: 0 }, Asia: { count: 0, wins: 0, r: 0, pnl: 0 } };
+    var filteredForSess = state.logs.filter(function (l) { return insightAcctFilter === 'all' || (l.accountType || 'prop_eval') === insightAcctFilter; });
+    for (var si = 0; si < filteredForSess.length; si++) {
+      var sl = filteredForSess[si];
+      var sk = sl.marketSession || 'US';
+      if (!sessAgg[sk]) sessAgg[sk] = { count: 0, wins: 0, r: 0, pnl: 0 };
+      sessAgg[sk].count++;
+      if (sl.outcome === 'Win') sessAgg[sk].wins++;
+      sessAgg[sk].r += Number(sl.rMultiple) || 0;
+      sessAgg[sk].pnl += Number(sl.pnl) || 0;
+    }
+    document.getElementById('sessionBreakdownGrid').innerHTML = ['US', 'London', 'Asia'].map(function (sk) {
+      var x = sessAgg[sk];
+      var wr = x.count > 0 ? Math.round((x.wins / x.count) * 100) : 0;
+      var col = x.r > 0 ? '#86EFAC' : (x.r < 0 ? '#FCA5A5' : 'var(--text)');
+      return '<div class="sess-mini-card">' +
+        '<div class="sess-mini-title">' + sk.toUpperCase() + '</div>' +
+        '<div class="sess-mini-r" style="color:' + col + ';">' + formatR(x.r) + '</div>' +
+        '<div class="sess-mini-sub">' + wr + '% WR · ' + x.count + ' tr</div>' +
+        '<div class="sess-mini-sub">' + formatMoney(x.pnl) + '</div>' +
+      '</div>';
+    }).join('');
+    document.getElementById('kpiTotalTrades').textContent = d.total;
+    document.getElementById('kpiWinRate').textContent = d.wr + '%';
+    var pnlEl = document.getElementById('kpiNetPnl');
+    pnlEl.textContent = formatMoney(d.netPnl);
+    pnlEl.className = 'kpi-val ' + (d.netPnl > 0 ? 'pos' : (d.netPnl < 0 ? 'neg' : ''));
+    var rEl = document.getElementById('kpiNetR');
+    rEl.textContent = formatR(d.netR);
+    rEl.className = 'kpi-val ' + (d.netR > 0 ? 'pos' : (d.netR < 0 ? 'neg' : ''));
+
+    document.getElementById('followedWinRate').textContent = d.fwr + '%';
+    document.getElementById('followedNetR').textContent = formatR(d.followed.netR);
+    document.getElementById('followedCount').textContent = d.followed.count;
+    document.getElementById('brokenWinRate').textContent = d.bwr + '%';
+    document.getElementById('brokenNetR').textContent = formatR(d.broken.netR);
+    document.getElementById('brokenCount').textContent = d.broken.count;
+    document.getElementById('ruleDeltaBadge').textContent = d.total > 0 ? ('EDGE: ' + formatR(d.followed.netR - d.broken.netR)) : '--';
+
+    var fW = Math.max(4, Math.round((d.fwr / 100) * 200));
+    var bW = Math.max(4, Math.round((d.bwr / 100) * 200));
+    document.getElementById('disciplineChart').innerHTML =
+      '<text x="4" y="28" fill="#A4A096" font-size="11" font-weight="600">COMPLIANT WR</text>' +
+      '<rect x="128" y="15" width="205" height="18" rx="9" fill="#202028"/>' +
+      '<rect x="128" y="15" width="' + fW + '" height="18" rx="9" fill="#22C55E"/>' +
+      '<text x="352" y="28" fill="#86EFAC" font-size="11" font-weight="700" text-anchor="end">' + d.fwr + '%</text>' +
+      '<text x="4" y="68" fill="#A4A096" font-size="11" font-weight="600">RULE BROKEN WR</text>' +
+      '<rect x="128" y="55" width="205" height="18" rx="9" fill="#202028"/>' +
+      '<rect x="128" y="55" width="' + bW + '" height="18" rx="9" fill="#EF4444"/>' +
+      '<text x="352" y="68" fill="#FCA5A5" font-size="11" font-weight="700" text-anchor="end">' + d.bwr + '%</text>' +
+      '<text x="128" y="102" fill="#737069" font-size="10">0%</text>' +
+      '<text x="230" y="102" fill="#D4AF37" font-size="10" text-anchor="middle">50%</text>' +
+      '<text x="333" y="102" fill="#737069" font-size="10" text-anchor="end">100%</text>';
+
+    document.getElementById('topLeakText').textContent = d.topLeak
+      ? d.topLeak.name + ' (' + formatR(d.topLeak.netR) + ' · ' + d.topLeak.count + ' trade' + (d.topLeak.count > 1 ? 's' : '') + ')'
+      : 'No negative emotional leak detected';
+    document.getElementById('bestSetupText').textContent = d.bestSetup
+      ? d.bestSetup.name + ' (' + formatR(d.bestSetup.netR) + ' · ' + Math.round((d.bestSetup.wins / d.bestSetup.count) * 100) + '% WR)'
+      : 'Log trades to rank setups';
+    document.getElementById('topInstrumentText').textContent = d.topInst
+      ? d.topInst.name + ' (' + formatMoney(d.topInst.pnl) + ' · ' + formatR(d.topInst.netR) + ')'
+      : 'Log trades to rank contracts';
+    document.getElementById('guardrailWatchText').textContent = d.overCapCount > 0
+      ? d.overCapCount + ' trade(s) exceeded account max contracts cap'
+      : '0 max-contract violations · sizing disciplined';
+    document.getElementById('coachingText').textContent = d.coaching;
+  }
+
+  function renderProView() {
+    var platform = state.settings.billingPlatform || 'android';
+    var pBtns = document.querySelectorAll('#billingPlatformRow .seg-btn');
+    for (var i = 0; i < pBtns.length; i++) {
+      pBtns[i].className = 'seg-btn' + (pBtns[i].getAttribute('data-platform') === platform ? ' active-gold' : '');
+    }
+    var steps = platform === 'android' ? [
+      { t: 'Android Play Store Launch', d: 'App opens via TWA/Capacitor wrapper. User taps Upgrade to Pro.' },
+      { t: 'Google Play Billing Purchase', d: 'Play Billing returns purchaseToken & productId (pro_monthly / pro_annual).' },
+      { t: 'Render Backend Verification', d: 'POST /api/entitlements/verify-google-play validates token with Google Play Developer API.' },
+      { t: 'Neon Postgres Entitlement', d: 'Upserts entitlements row with source = "google_play" and active expiry.' }
+    ] : [
+      { t: 'Companion Web Upgrade', d: 'User signs in on browser and selects Pro Monthly or Annual.' },
+      { t: 'Stripe Checkout Session', d: 'Hosted Stripe Checkout handles card/wallet payment securely.' },
+      { t: 'Stripe Webhook on Render', d: 'POST /api/entitlements/stripe-webhook verifies signature on subscription events.' },
+      { t: 'Unified Neon Entitlement', d: 'Upserts entitlements row with source = "stripe" — synced to Android too.' }
+    ];
+    document.getElementById('billingFlowSteps').innerHTML = steps.map(function (s, idx) {
+      return '<div class="flow-step"><div class="step-num">' + (idx + 1) + '</div><div><strong>' + escapeHtml(s.t) + '</strong><div class="small-muted">' + escapeHtml(s.d) + '</div></div></div>';
+    }).join('');
+  }
+
+  function switchTab(tabName) {
+    activeTab = tabName;
+    var views = document.querySelectorAll('.view');
+    for (var i = 0; i < views.length; i++) views[i].classList.toggle('active', views[i].id === 'view-' + tabName);
+    var navBtns = document.querySelectorAll('.nav-btn');
+    for (var j = 0; j < navBtns.length; j++) navBtns[j].classList.toggle('active', navBtns[j].getAttribute('data-tab') === tabName);
+    if (tabName === 'check') renderCheckView();
+    if (tabName === 'log') renderLogFormChips();
+    if (tabName === 'history') renderHistoryView();
+    if (tabName === 'insights') renderInsightsView();
+    if (tabName === 'pro') renderProView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function triggerDownload(filename, content, mimeType) {
+    try {
+      var blob = new Blob([content], { type: mimeType });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('Exported ' + filename);
+    } catch (e) { showToast('Export blocked in this preview'); }
+  }
+
+  function exportCsv() {
+    var headers = ['id', 'date', 'accountType', 'instrument', 'contracts', 'direction', 'outcome', 'points', 'ticks', 'pnl', 'rMultiple', 'session', 'setup', 'emotion', 'rulesFollowed', 'note'];
+    var rows = [headers.join(',')];
+    for (var i = 0; i < state.logs.length; i++) {
+      var l = state.logs[i];
+      rows.push(headers.map(function (h) { return '"' + String(l[h] == null ? '' : l[h]).replace(/"/g, '""') + '"'; }).join(','));
+    }
+    triggerDownload('futures-discipline-logs.csv', rows.join('\n'), 'text/csv;charset=utf-8');
+  }
+
+  function bindEvents() {
+    // Account mode switcher
+    var acctBtns = document.querySelectorAll('.account-switcher .acct-tab');
+    for (var a = 0; a < acctBtns.length; a++) {
+      acctBtns[a].addEventListener('click', function () {
+        state.activeAccount = this.getAttribute('data-acct');
+        persist();
+        document.getElementById('logAccountSelect').value = state.activeAccount;
+        renderAccountSwitcher();
+        renderCheckView();
+        renderHistoryView();
+        updateMarketBanner();
+        updateContractSpecHint();
+        showToast('Switched to ' + accountShort(state.activeAccount));
+      });
+    }
+
+    // 3-Session selector (US / London / Asia)
+    var msBtns = document.querySelectorAll('.mkt-sess-btn');
+    for (var m = 0; m < msBtns.length; m++) {
+      msBtns[m].addEventListener('click', function () {
+        state.activeMarketSession = this.getAttribute('data-msess');
+        formState.marketSession = state.activeMarketSession;
+        persist();
+        renderCheckView();
+        renderLogFormChips();
+        updateMarketBanner();
+        showToast('Session: ' + MARKET_SESSIONS[state.activeMarketSession].label);
+      });
+    }
+
+    document.getElementById('logMarketSessionRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lms]');
+      if (b) { formState.marketSession = b.getAttribute('data-lms'); renderLogFormChips(); }
+    });
+
+    // Bottom nav
+    var navBtns = document.querySelectorAll('.nav-btn');
+    for (var i = 0; i < navBtns.length; i++) {
+      navBtns[i].addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); });
+    }
+
+    document.getElementById('headerTierBtn').addEventListener('click', function () { switchTab('pro'); });
+
+    document.getElementById('toggleRuleAlertBtn').addEventListener('click', function () {
+      state.settings.ruleAlertEnabled = !state.settings.ruleAlertEnabled;
+      persist(); updateMarketBanner();
+    });
+    document.getElementById('toggleSoundBtn').addEventListener('click', function () {
+      state.settings.soundEnabled = !state.settings.soundEnabled;
+      persist(); updateMarketBanner();
+      if (state.settings.soundEnabled) playAlertTone();
+    });
+
+    document.getElementById('clearDemoQuickBtn').addEventListener('click', function () {
+      openConfirm('Clear Sample Data?', 'Removes sample trades so you can start logging your own futures sessions.', function () {
+        state.logs = state.logs.filter(function (l) { return !l.isDemo; });
+        state.settings.demoDismissed = true;
+        persist(); renderDemoBanner(); renderCheckView(); renderHistoryView(); renderInsightsView();
+        showToast('Sample data cleared');
+      });
+    });
+
+    // Edit guardrails modal
+    document.getElementById('editGuardrailsBtn').addEventListener('click', function () {
+      var acct = state.accounts[state.activeAccount];
+      document.getElementById('gName').value = acct.label;
+      document.getElementById('gDll').value = acct.dailyLossLimit;
+      document.getElementById('gMaxCt').value = acct.maxContracts;
+      document.getElementById('gDrawdown').value = acct.maxDrawdown;
+      document.getElementById('gTarget').value = acct.profitTarget;
+      document.getElementById('gConsistency').value = acct.consistencyPct || 0;
+      document.getElementById('gWinDaysReq').value = acct.winDaysReq || 0;
+      document.getElementById('guardrailModal').classList.add('open');
+    });
+
+    document.getElementById('guardrailCancelBtn').addEventListener('click', function () {
+      document.getElementById('guardrailModal').classList.remove('open');
+    });
+
+    document.getElementById('guardrailForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var acct = state.accounts[state.activeAccount];
+      acct.label = document.getElementById('gName').value.trim() || acct.label;
+      acct.dailyLossLimit = Math.max(0, Number(document.getElementById('gDll').value) || 0);
+      acct.maxContracts = Math.max(1, parseInt(document.getElementById('gMaxCt').value, 10) || 1);
+      acct.maxDrawdown = Math.max(0, Number(document.getElementById('gDrawdown').value) || 0);
+      acct.profitTarget = Math.max(0, Number(document.getElementById('gTarget').value) || 0);
+      acct.consistencyPct = Math.min(100, Math.max(0, Number(document.getElementById('gConsistency').value) || 0));
+      acct.winDaysReq = Math.max(0, parseInt(document.getElementById('gWinDaysReq').value, 10) || 0);
+      persist();
+      document.getElementById('guardrailModal').classList.remove('open');
+      renderCheckView();
+      updateContractSpecHint();
+      showToast('Guardrails saved');
+    });
+
+    // Check view
+    document.getElementById('checkDateInput').addEventListener('change', function () {
+      if (this.value) { activeDate = this.value; renderCheckView(); }
+    });
+
+    document.getElementById('rulesList').addEventListener('click', function (e) {
+      var tb = e.target.closest('[data-rule-toggle]');
+      if (tb) {
+        var rid = tb.getAttribute('data-rule-toggle');
+        var rec = getDayRecord(activeDate);
+        rec.checked[rid] = !rec.checked[rid];
+        if (!rec.checked[rid] && rec.cleared) rec.cleared = false;
+        persist(); renderCheckView(); updateMarketBanner();
+        return;
+      }
+      var db = e.target.closest('[data-rule-delete]');
+      if (db) {
+        var drid = db.getAttribute('data-rule-delete');
+        openConfirm('Delete Rule?', 'Remove this rule from your pre-market checklist?', function () {
+          state.rulesBySession[state.activeMarketSession] = getActiveRules().filter(function (r) { return r.id !== drid; });
+          persist(); renderCheckView(); updateMarketBanner();
+        });
+      }
+    });
+
+    document.getElementById('addRuleBtn').addEventListener('click', function () {
+      var inp = document.getElementById('newRuleInput');
+      var txt = inp.value.trim();
+      if (!txt) return;
+      getActiveRules().push({ id: 'r_' + Date.now(), text: txt });
+      inp.value = '';
+      persist(); renderCheckView(); updateMarketBanner();
+      showToast('Rule added');
+    });
+
+    document.getElementById('resetDefaultRulesBtn').addEventListener('click', function () {
+      openConfirm('Reset Default Rules?', 'Restores the 7 futures pre-market & guardrail rules.', function () {
+        state.rulesBySession[state.activeMarketSession] = DEFAULT_RULES_BY_SESSION[state.activeMarketSession].map(function (r) { return { id: r.id, text: r.text }; });
+        persist(); renderCheckView();
+      });
+    });
+
+    document.getElementById('uncheckAllBtn').addEventListener('click', function () {
+      var rec = getDayRecord(activeDate);
+      rec.checked = {}; rec.cleared = false; rec.clearedAt = '';
+      persist(); renderCheckView(); updateMarketBanner();
+    });
+
+    document.getElementById('readinessRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-readiness]');
+      if (!b) return;
+      getDayRecord(activeDate).readiness = parseInt(b.getAttribute('data-readiness'), 10);
+      persist(); renderCheckView();
+    });
+
+    document.getElementById('toggleClearanceBtn').addEventListener('click', function () {
+      var rec = getDayRecord(activeDate);
+      if (rec.cleared) {
+        rec.cleared = false; rec.clearedAt = '';
+        persist(); renderCheckView(); updateMarketBanner();
+        return;
+      }
+      var activeRules = getActiveRules();
+      var done = activeRules.filter(function (r) { return Boolean(rec.checked[r.id]); }).length;
+      function lockIt() {
+        var et = getEtParts(new Date());
+        rec.cleared = true;
+        rec.clearedAt = pad2(et.hour) + ':' + pad2(et.minute) + ' ET';
+        persist(); renderCheckView(); updateMarketBanner(); playAlertTone();
+        showToast(accountShort(state.activeAccount) + ' Cleared to Trade');
+      }
+      if (done < activeRules.length || rec.readiness < 3) {
+        openConfirm('Lock In With Warnings?', done + '/' + activeRules.length + ' rules checked and readiness ' + rec.readiness + '/5. Still lock in?', lockIt);
+        return;
+      }
+      lockIt();
+    });
+
+    // Log form events
+    document.getElementById('tickerChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ticker]');
+      if (!b) return;
+      document.getElementById('customTickerInput').value = b.getAttribute('data-ticker');
+      renderLogFormChips();
+    });
+    document.getElementById('customTickerInput').addEventListener('input', renderLogFormChips);
+    document.getElementById('contractsInput').addEventListener('input', updateContractSpecHint);
+    document.getElementById('logAccountSelect').addEventListener('change', updateContractSpecHint);
+
+    document.getElementById('calcPnlBtn').addEventListener('click', function () {
+      var sym = document.getElementById('customTickerInput').value.trim().toUpperCase();
+      var spec = CONTRACT_SPECS[sym];
+      var pts = parseFloat(document.getElementById('pointsInput').value);
+      var ct = parseInt(document.getElementById('contractsInput').value, 10) || 1;
+      if (!spec || isNaN(pts)) {
+        showToast('Select MNQ/NQ/MES/ES/CL/GC and enter points');
+        return;
+      }
+      var ticks = Math.round(pts * spec.ticksPerPoint);
+      var dollarPnl = Number((pts * spec.pointValue * ct).toFixed(2));
+      document.getElementById('ticksInput').value = ticks;
+      document.getElementById('pnlInput').value = dollarPnl;
+      showToast('Calculated ' + formatMoney(dollarPnl) + ' (' + ticks + ' ticks)');
+    });
+
+    document.getElementById('directionRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-dir]');
+      if (b) { formState.direction = b.getAttribute('data-dir'); renderLogFormChips(); }
+    });
+    document.getElementById('outcomeRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-outcome]');
+      if (b) { formState.outcome = b.getAttribute('data-outcome'); renderLogFormChips(); }
+    });
+    document.getElementById('sessionChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-session]');
+      if (b) { formState.session = b.getAttribute('data-session'); renderLogFormChips(); }
+    });
+    document.getElementById('setupChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-setup]');
+      if (b) { formState.setup = b.getAttribute('data-setup'); renderLogFormChips(); }
+    });
+    document.getElementById('emotionChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-emotion]');
+      if (b) { formState.emotion = b.getAttribute('data-emotion'); renderLogFormChips(); }
+    });
+    document.getElementById('rulesFollowedRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-followed]');
+      if (b) { formState.rulesFollowed = b.getAttribute('data-followed') === 'yes'; renderLogFormChips(); }
+    });
+    document.getElementById('cancelEditBtn').addEventListener('click', resetLogForm);
+
+    document.getElementById('tradeLogForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var date = document.getElementById('logDate').value || getEtParts(new Date()).dateStr;
+      var accountType = document.getElementById('logAccountSelect').value || state.activeAccount;
+      var instrument = document.getElementById('customTickerInput').value.trim().toUpperCase() || 'MNQ';
+      var contracts = Math.max(1, parseInt(document.getElementById('contractsInput').value, 10) || 1);
+      var rawPts = document.getElementById('pointsInput').value;
+      var points = rawPts === '' ? null : parseFloat(rawPts);
+      var rawTicks = document.getElementById('ticksInput').value;
+      var ticks = rawTicks === '' ? null : parseInt(rawTicks, 10);
+      var pnl = parseFloat(document.getElementById('pnlInput').value);
+      var rMult = parseFloat(document.getElementById('rInput').value);
+      if (isNaN(pnl)) pnl = 0;
+      if (isNaN(rMult)) rMult = 0;
+      if (formState.outcome === 'Loss') {
+        if (pnl > 0) pnl = -pnl;
+        if (rMult > 0) rMult = -rMult;
+        if (points != null && points > 0) points = -points;
+        if (ticks != null && ticks > 0) ticks = -ticks;
+      } else if (formState.outcome === 'Win') {
+        if (pnl < 0) pnl = Math.abs(pnl);
+        if (rMult < 0) rMult = Math.abs(rMult);
+      }
+      var note = document.getElementById('noteInput').value.trim();
+
+      var editId = document.getElementById('editingId').value;
+      var record = {
+        id: editId || ('log_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
+        date: date, accountType: accountType, marketSession: formState.marketSession || 'US', instrument: instrument, contracts: contracts,
+        direction: formState.direction, outcome: formState.outcome, points: points, ticks: ticks,
+        pnl: pnl, rMultiple: rMult, session: formState.session, setup: formState.setup,
+        emotion: formState.emotion, rulesFollowed: formState.rulesFollowed, note: note,
+        isDemo: false, createdAt: Date.now()
+      };
+
+      if (editId) {
+        for (var i = 0; i < state.logs.length; i++) {
+          if (state.logs[i].id === editId) {
+            record.createdAt = state.logs[i].createdAt || record.createdAt;
+            state.logs[i] = record;
+            break;
+          }
+        }
+        showToast('Futures log updated');
+      } else {
+        state.logs.unshift(record);
+        showToast('Futures log saved offline');
+      }
+      persist();
+      resetLogForm();
+      renderDemoBanner();
+      switchTab('history');
+    });
+
+    // History view
+    document.getElementById('quickNewLogBtn').addEventListener('click', function () { resetLogForm(); switchTab('log'); });
+    document.getElementById('historyFilterChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-filter]');
+      if (b) { historyFilter = b.getAttribute('data-filter'); renderHistoryView(); }
+    });
+    document.getElementById('historyList').addEventListener('click', function (e) {
+      var eb = e.target.closest('[data-edit-id]');
+      if (eb) { startEditLog(eb.getAttribute('data-edit-id')); return; }
+      var db = e.target.closest('[data-delete-id]');
+      if (db) {
+        var id = db.getAttribute('data-delete-id');
+        openConfirm('Delete Futures Log?', 'Removes this entry permanently from device storage.', function () {
+          state.logs = state.logs.filter(function (l) { return l.id !== id; });
+          persist(); renderDemoBanner(); renderCheckView(); renderHistoryView(); renderInsightsView();
+          showToast('Log deleted');
+        });
+      }
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', function () {
+      triggerDownload('futures-discipline-backup.json', JSON.stringify(state, null, 2), 'application/json');
+    });
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('importJsonBtn').addEventListener('click', function () { document.getElementById('importFileInput').click(); });
+    document.getElementById('importFileInput').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.logs)) throw new Error('bad');
+          state.logs = parsed.logs;
+          if (parsed.accounts) state.accounts = parsed.accounts;
+          if (parsed.rulesBySession) state.rulesBySession = parsed.rulesBySession;
+          if (parsed.checksByDate) state.checksByDate = parsed.checksByDate;
+          persist(); renderDemoBanner(); renderCheckView(); renderHistoryView(); renderInsightsView();
+          showToast('Imported ' + state.logs.length + ' logs');
+        } catch (err) { showToast('Invalid JSON backup file'); }
+      };
+      reader.readAsText(file);
+      this.value = '';
+    });
+    document.getElementById('clearAllDataBtn').addEventListener('click', function () {
+      openConfirm('Clear All Logs?', 'Deletes all saved futures logs from this device.', function () {
+        state.logs = []; state.settings.demoDismissed = true;
+        persist(); renderDemoBanner(); renderCheckView(); renderHistoryView(); renderInsightsView();
+      });
+    });
+
+    document.getElementById('saveApiUrlBtn').addEventListener('click', function () {
+      state.settings.apiBaseUrl = document.getElementById('apiBaseUrlInput').value.trim().replace(/\/+$/, '');
+      persist();
+      showToast(state.settings.apiBaseUrl ? 'Render API URL saved' : 'Offline mode active');
+    });
+    document.getElementById('testSyncPayloadBtn').addEventListener('click', function () {
+      var pre = document.getElementById('syncPayloadPreview');
+      if (pre.style.display === 'block') { pre.style.display = 'none'; return; }
+      pre.textContent = JSON.stringify({
+        endpoint: (state.settings.apiBaseUrl || 'https://YOUR-APP.onrender.com') + '/api/sync/push',
+        method: 'POST',
+        accounts: Object.keys(state.accounts),
+        sessions: ['US', 'London', 'Asia'], counts: { checks: Object.keys(state.checksByDate).length, logs: state.logs.length },
+        sampleLog: state.logs[0] || null
+      }, null, 2);
+      pre.style.display = 'block';
+    });
+
+    // Insights filter + AI hook
+    document.getElementById('insightAcctFilterRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ia]');
+      if (b) { insightAcctFilter = b.getAttribute('data-ia'); renderInsightsView(); }
+    });
+    document.getElementById('generateAiHookBtn').addEventListener('click', function () {
+      var pre = document.getElementById('aiHookPreview');
+      var d = computeInsights();
+      pre.textContent = JSON.stringify({
+        endpoint: (state.settings.apiBaseUrl || 'https://YOUR-APP.onrender.com') + '/api/ai-summary',
+        method: 'POST',
+        accountFilter: insightAcctFilter,
+        summaryMetrics: {
+          totalTrades: d.total, winRatePct: d.wr, netPnl: d.netPnl, netR: Number(d.netR.toFixed(2)),
+          rulesFollowedR: Number(d.followed.netR.toFixed(2)), rulesBrokenR: Number(d.broken.netR.toFixed(2)),
+          contractViolations: d.overCapCount,
+          topEmotionalLeak: d.topLeak ? d.topLeak.name : null,
+          bestSetup: d.bestSetup ? d.bestSetup.name : null
+        }
+      }, null, 2);
+      pre.style.display = pre.style.display === 'block' ? 'none' : 'block';
+      showToast('AI summary payload ready');
+    });
+
+    // Pro view
+    document.getElementById('billingPlatformRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-platform]');
+      if (b) { state.settings.billingPlatform = b.getAttribute('data-platform'); persist(); renderProView(); }
+    });
+    document.getElementById('simulateProBtn').addEventListener('click', function () {
+      state.settings.proPreview = !state.settings.proPreview;
+      persist(); renderTierUi();
+      showToast(state.settings.proPreview ? 'Pro preview unlocked locally' : 'Returned to Free tier');
+    });
+
+    // Confirm modal
+    document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+    document.getElementById('confirmOkBtn').addEventListener('click', function () {
+      var fn = confirmCallback; closeConfirm(); if (fn) fn();
+    });
+    document.getElementById('confirmModal').addEventListener('click', function (e) { if (e.target === this) closeConfirm(); });
+    document.getElementById('guardrailModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+  }
+
+  // Init
+  resetLogForm();
+  renderTierUi();
+  renderDemoBanner();
+  renderCheckView();
+  renderHistoryView();
+  renderInsightsView();
+  renderProView();
+  updateMarketBanner();
+  bindEvents();
+  setInterval(updateMarketBanner, 1000);
+})();
+</script>
+</body>
+</html>
